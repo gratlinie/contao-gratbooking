@@ -9,3 +9,4 @@ $GLOBALS['TL_LANG']['tl_module']['gb_payment_legend'] = 'Paid appointments';
 $GLOBALS['TL_LANG']['tl_module']['gbConsent'] = ['Consent text (withdrawal)', 'Only for paid appointment types: mandatory checkbox to start before the end of the withdrawal period (service). HTML and insert tags allowed. Empty: default text.'];
 $GLOBALS['TL_LANG']['tl_module']['gbWithdrawalPage'] = ['Cancellation policy page', 'Linked after the consent.'];
 $GLOBALS['TL_LANG']['tl_module']['gbPrivacy'] = ['Consent text', 'Text next to the mandatory checkbox, HTML and insert tags allowed, e.g. a link {{link::9}}. Empty: default text mentioning Google Calendar and Zoom.'];
+$GLOBALS['TL_LANG']['tl_module']['gbJumpTo'] = ['Page after booking', 'Redirect here after booking (a page with a “Book appointment” module that shows the confirmation). Empty: confirmation in place.'];

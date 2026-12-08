@@ -9,6 +9,7 @@ use Contao\CoreBundle\Exception\RedirectResponseException;
 use Contao\CoreBundle\Routing\ResponseContext\HtmlHeadBag\HtmlHeadBag;
 use Contao\CoreBundle\Twig\FragmentTemplate;
 use Contao\ModuleModel;
+use Contao\PageModel;
 use Contao\StringUtil;
 use Contao\Validator;
 use Gratlinie\GratBookingBundle\ApiException;
@@ -18,6 +19,7 @@ use Gratlinie\GratBookingBundle\Payment\BookingPayment;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Termin buchen: Terminart wählen (bei mehreren), Tag und Uhrzeit im Kalender, Kontaktdaten, buchen. Danach
@@ -128,6 +130,11 @@ class BookingController extends AbstractBookingController
             }
         }
 
+        // Auf der eigenen Bestätigungsseite ohne gültige Buchung keinen Kalender zeigen
+        if ($model->gbJumpTo && (int) $model->gbJumpTo === (int) $this->getPageModel()?->id) {
+            return new Response();
+        }
+
         $alias = (string) $request->query->get('termin');
         $type = 1 === \count($types) ? $types[0] : (array_values(array_filter($types, static fn (array $t): bool => $t['alias'] === $alias || (string) $t['id'] === $alias))[0] ?? null);
         $base = $request->getBaseUrl().$request->getPathInfo();
@@ -146,6 +153,15 @@ class BookingController extends AbstractBookingController
         $product = $this->payment?->product($type);
         $errors = [];
         $formId = 'gb_booking_'.$model->id;
+        $questions = $this->questions((int) $calendar['id']);
+        $answers = $this->preselect($questions, $request);
+
+        // Vorbelegung beim Blättern im Kalender mitnehmen
+        foreach ($questions as $q) {
+            if ('' !== ($value = (string) $request->query->get($q['name']))) {
+                $keep[$q['name']] = $value;
+            }
+        }
 
         if ($request->isMethod('POST') && $formId === $request->request->get('FORM_SUBMIT')) {
             foreach ($values as $key => $_) {
@@ -154,17 +170,27 @@ class BookingController extends AbstractBookingController
 
             $start = (int) $request->request->get('zeit');
             $this->select($request, $start, $calendar);
-            $errors = $this->validate($values, $request, null !== $product);
+            $answers = $this->posted($questions, $request);
+            $errors = $this->validate($values, $request, null !== $product) + $this->validateAnswers($questions, $answers);
 
             if ([] === $errors) {
+                $values['answers'] = $this->answerText($questions, $answers);
+
+                // Bestätigung auf eigener Seite (Modul „Termin buchen“ dort zeigt sie an) oder an derselben Stelle
+                $jumpTo = $model->gbJumpTo ? PageModel::findPublishedById((int) $model->gbJumpTo) : null;
+                $doneUrl = static fn (string $token, string $url): string => null !== $jumpTo
+                    ? $url.'?'.http_build_query(['gebucht' => $token])
+                    : $url.'?'.http_build_query($keep + ['gebucht' => $token]).'#'.$anchor;
+                $doneBase = null !== $jumpTo ? $this->generateContentUrl($jumpTo, [], UrlGeneratorInterface::ABSOLUTE_URL) : $request->getSchemeAndHttpHost().$base;
+
                 try {
                     if (null !== $product) {
-                        throw new RedirectResponseException($this->checkout($type, $calendar, $product, $start, $values, $request->getSchemeAndHttpHost().$base, $keep, $anchor), 303);
+                        throw new RedirectResponseException($this->checkout($type, $calendar, $product, $start, $values, $request->getSchemeAndHttpHost().$base, $keep, $anchor, $doneUrl('{TOKEN}', $doneBase)), 303);
                     }
 
                     $booking = $this->bookings->book($type, $calendar, $start, $values);
 
-                    throw new RedirectResponseException($base.'?'.http_build_query($keep + ['gebucht' => $booking['token']]).'#'.$anchor, 303);
+                    throw new RedirectResponseException($doneUrl($booking['token'], $doneBase), 303);
                 } catch (SlotTakenException) {
                     $errors['zeit'] = $GLOBALS['TL_LANG']['MSC']['gb_slot_taken'];
                     $request->query->remove('zeit');
@@ -188,6 +214,7 @@ class BookingController extends AbstractBookingController
         $template->set('picker', $picker);
         $template->set('form_id', $formId);
         $template->set('values', $values);
+        $template->set('questions', $this->questionView($questions, $answers));
         $template->set('errors', $errors);
         $template->set('notice', $notice);
         $template->set('privacy', $this->privacyLabel($model));
@@ -204,7 +231,7 @@ class BookingController extends AbstractBookingController
      * @throws SlotTakenException
      * @throws ApiException       wenn Stripe die Zahlung nicht anlegt
      */
-    private function checkout(array $type, array $calendar, array $product, int $start, array $values, string $url, array $keep, string $anchor): string
+    private function checkout(array $type, array $calendar, array $product, int $start, array $values, string $url, array $keep, string $anchor, string $doneUrl): string
     {
         $booking = $this->bookings->reserve($type, $calendar, $start, $values, time() + BookingPayment::RESERVATION);
         $when = Notifier::format((int) $booking['start'], (int) $booking['end'], $calendar['timezone']);
@@ -215,7 +242,7 @@ class BookingController extends AbstractBookingController
                 $type,
                 $product,
                 $when['date'].', '.$when['time'],
-                $url.'?'.http_build_query($keep + ['gebucht' => $booking['token']]).'#'.$anchor,
+                str_replace(rawurlencode('{TOKEN}'), $booking['token'], $doneUrl),
                 $url.'?'.http_build_query($keep + ['abgebrochen' => $booking['token']]).'#'.$anchor,
             );
         } catch (\Throwable $exception) {
@@ -275,6 +302,127 @@ class BookingController extends AbstractBookingController
         }
 
         return $errors;
+    }
+
+    /**
+     * Veröffentlichte Zusatzfragen des Kalenders.
+     *
+     * @return list<array{name: string, title: string, type: string, mandatory: bool, options: list<array{value: string, label: string, default: bool}>}>
+     */
+    private function questions(int $calendar): array
+    {
+        $rows = $this->db->fetchAllAssociative('SELECT * FROM tl_gb_question WHERE pid = ? AND published = 1 ORDER BY sorting', [$calendar]);
+
+        return array_map(static fn (array $row): array => [
+            'name' => (string) $row['name'],
+            'title' => (string) $row['title'],
+            'type' => (string) $row['type'],
+            'mandatory' => (bool) $row['mandatory'],
+            'options' => 'checkbox' === $row['type'] ? [] : array_values(array_map(
+                static fn (array $o): array => ['value' => (string) ($o['value'] ?? ''), 'label' => (string) ($o['label'] ?? ''), 'default' => (bool) ($o['default'] ?? false)],
+                array_filter(StringUtil::deserialize($row['options'], true), static fn ($o): bool => \is_array($o) && '' !== ($o['label'] ?? '') && !($o['group'] ?? false)),
+            )),
+        ], $rows);
+    }
+
+    /**
+     * Vorbelegung: URL-Parameter mit dem Feldnamen (mehrere Werte mit Komma), sonst die Standard-Antworten.
+     *
+     * @return array<string, list<string>>
+     */
+    private function preselect(array $questions, Request $request): array
+    {
+        $answers = [];
+
+        foreach ($questions as $q) {
+            $param = $request->query->has($q['name']) ? array_filter(array_map('trim', explode(',', (string) $request->query->get($q['name'])))) : null;
+
+            if ('checkbox' === $q['type']) {
+                $answers[$q['name']] = $param ? ['1'] : [];
+                continue;
+            }
+
+            $values = array_column($q['options'], 'value');
+            $picked = null !== $param ? array_values(array_intersect($values, $param)) : [];
+
+            if ([] === $picked) {
+                $picked = array_column(array_filter($q['options'], static fn (array $o): bool => $o['default']), 'value');
+            }
+
+            $answers[$q['name']] = 'select' === $q['type'] ? \array_slice($picked, 0, 1) : $picked;
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function posted(array $questions, Request $request): array
+    {
+        $answers = [];
+
+        foreach ($questions as $q) {
+            $raw = $request->request->all()['gbq_'.$q['name']] ?? [];
+            $raw = array_map('strval', \is_array($raw) ? $raw : [$raw]);
+
+            $answers[$q['name']] = 'checkbox' === $q['type']
+                ? (\in_array('1', $raw, true) ? ['1'] : [])
+                : array_values(array_intersect(array_column($q['options'], 'value'), $raw));
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function validateAnswers(array $questions, array $answers): array
+    {
+        $errors = [];
+
+        foreach ($questions as $q) {
+            if ($q['mandatory'] && [] === ($answers[$q['name']] ?? [])) {
+                $errors['gbq_'.$q['name']] = $GLOBALS['TL_LANG']['MSC']['gb_required'];
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Antworten als Text für Buchung, Google-Eintrag und Mails: „Frage: Antwort“ je Zeile.
+     */
+    private function answerText(array $questions, array $answers): string
+    {
+        $lines = [];
+
+        foreach ($questions as $q) {
+            $picked = $answers[$q['name']] ?? [];
+
+            if ([] === $picked) {
+                continue;
+            }
+
+            if ('checkbox' === $q['type']) {
+                $lines[] = $q['title'];
+                continue;
+            }
+
+            $labels = array_column(array_filter($q['options'], static fn (array $o): bool => \in_array($o['value'], $picked, true)), 'label');
+            $lines[] = rtrim($q['title'], ': ').': '.implode(', ', $labels);
+        }
+
+        return implode("\n", $lines);
+    }
+
+    private function questionView(array $questions, array $answers): array
+    {
+        return array_map(static fn (array $q): array => array_replace($q, [
+            'field' => 'gbq_'.$q['name'],
+            'checked' => \in_array('1', $answers[$q['name']] ?? [], true),
+            'options' => array_map(static fn (array $o): array => $o + ['selected' => \in_array($o['value'], $answers[$q['name']] ?? [], true)], $q['options']),
+        ]), $questions);
     }
 
     private function privacyLabel(ModuleModel $model): string

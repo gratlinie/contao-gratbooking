@@ -9,3 +9,4 @@ $GLOBALS['TL_LANG']['tl_module']['gb_payment_legend'] = 'Bezahlte Termine';
 $GLOBALS['TL_LANG']['tl_module']['gbConsent'] = ['Text der Zustimmung (Widerruf)', 'Nur bei bezahlten Terminarten: Pflicht-Häkchen zum Beginn vor Ablauf der Widerrufsfrist (Dienstleistung). HTML und Insert-Tags erlaubt. Leer: Standardtext.'];
 $GLOBALS['TL_LANG']['tl_module']['gbWithdrawalPage'] = ['Seite der Widerrufsbelehrung', 'Wird hinter der Zustimmung verlinkt.'];
 $GLOBALS['TL_LANG']['tl_module']['gbPrivacy'] = ['Text der Einwilligung', 'Text neben dem Pflicht-Häkchen, HTML und Insert-Tags erlaubt, z. B. ein Link {{link::9}}. Leer: Standardtext mit Hinweis auf Google Kalender und Zoom.'];
+$GLOBALS['TL_LANG']['tl_module']['gbJumpTo'] = ['Seite nach dem Buchen', 'Dorthin geht es nach dem Buchen (Seite mit einem Modul „Termin buchen“, das die Bestätigung zeigt). Leer: Bestätigung an derselben Stelle.'];

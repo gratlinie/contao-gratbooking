@@ -37,7 +37,7 @@ class BookingService
     }
 
     /**
-     * @param array{firstname: string, lastname: string, email: string, phone: string, message: string} $contact
+     * @param array{firstname: string, lastname: string, email: string, phone: string, message: string, answers?: string} $contact
      *
      * @throws SlotTakenException wenn der Termin inzwischen vergeben ist
      * @throws ApiException       wenn Google oder Zoom scheitern
@@ -275,6 +275,7 @@ class BookingService
             $booking['firstname'].' '.$booking['lastname'],
             $booking['email'],
             $booking['phone'],
+            ($booking['answers'] ?? '') ? "\n".$booking['answers'] : '',
             $booking['message'] ? "\n".$booking['message'] : '',
             $booking['zoomJoinUrl'] ? "\nZoom: ".$booking['zoomJoinUrl'] : '',
         ]));

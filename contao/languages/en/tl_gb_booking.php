@@ -22,6 +22,7 @@ $L['lastname'] = ['Last name', ''];
 $L['email'] = ['Email address', ''];
 $L['phone'] = ['Phone', ''];
 $L['message'] = ['Message', ''];
+$L['answers'] = ['Additional questions', 'Answers from the booking form.'];
 $L['zoomJoinUrl'] = ['Zoom link', ''];
 $L['zoomPassword'] = ['Zoom passcode', ''];
 $L['zoomMeetingId'] = ['Zoom meeting ID', ''];

@@ -25,6 +25,14 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
 - **Buchen** (Modul *Termin buchen*): Terminart → Monat → Uhrzeit → Kontaktdaten. Vor dem Speichern wird der Termin
   frisch gegen Google geprüft und der Kalender gesperrt (keine Doppelbuchung). Dann Zoom-Meeting, Eintrag im
   Google Kalender (mit Kontaktdaten und Zoom-Link), Mails. Scheitert ein Schritt, wird zurückgerollt.
+- **Zusatzfragen** je Kalender (Backend → Kalender → Zusatzfragen): Auswahlliste, Chips (Mehrfachauswahl) oder
+  Häkchen, optional Pflicht; erscheinen im Formular vor der Nachricht. Vorbelegung per URL-Parameter mit dem Feldnamen
+  (`/termin?paket=kompakt&thema=beziehung`, mehrere Werte mit Komma), sonst die als Standard markierten Antworten; die
+  Parameter bleiben beim Blättern im Kalender erhalten. Die Antworten stehen an der Buchung, im Google-Eintrag und im
+  Token `##booking_answers##`.
+- **Bestätigungsseite** (Modul, Feld *Seite nach dem Buchen*): Nach dem Buchen geht es auf diese Seite
+  (`?gebucht=<token>`); dort ein Modul *Termin buchen* einbinden, das die Bestätigung zeigt. Ohne gültige Buchung gibt
+  das Modul auf seiner Bestätigungsseite nichts aus. Ohne Seite bleibt die Bestätigung an derselben Stelle.
 - **Verwalten** (Modul *Buchung verwalten*, Link aus der Mail): verschieben (Zoom und Google werden angepasst) oder
   absagen (beides wird gelöscht), bis zur Frist des Kalenders. Im Backend: Liste der Buchungen mit „Absagen“ (Mail an
   den Kunden); „Löschen“ entfernt Google-Eintrag und Zoom-Meeting ohne Mail.

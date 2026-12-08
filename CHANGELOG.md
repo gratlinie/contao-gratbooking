@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-08)
+
+`contao:migrate` ausführen (neue Tabelle `tl_gb_question`, neue Felder an Buchung und Modul).
+
+- Neu: **Zusatzfragen** je Kalender (Auswahlliste, Chips, Häkchen; Pflicht optional) mit Vorbelegung per
+  URL-Parameter (z. B. `?paket=kompakt`), die beim Blättern im Kalender erhalten bleibt. Antworten an der Buchung
+  (Backend), im Google-Eintrag, in der Bestätigung und im Token `##booking_answers##`
+- Neu: Modul *Termin buchen* mit **Seite nach dem Buchen** auf eine eigene Bestätigungsseite
+  (`?gebucht=<token>`, auch nach der Zahlung); auf dieser Seite zeigt das Modul ohne gültige Buchung nichts an
+
 ## 0.2.2 (2026-11-13)
 
 - Suchmaschinen: Links im Terminkalender (Monat, Tag, Uhrzeit, Terminart) mit `rel="nofollow"`, Seiten mit

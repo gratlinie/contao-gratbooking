@@ -15,6 +15,7 @@ $GLOBALS['TL_LANG']['nc_tokens']['gratbooking'] = [
     'booking_email' => 'E-Mail-Adresse des Kunden',
     'booking_phone' => 'Telefon',
     'booking_message' => 'Nachricht aus dem Formular',
+    'booking_answers' => 'Antworten auf die Zusatzfragen, eine je Zeile („Frage: Antwort“)',
     'booking_location' => '„Zoom“ oder der Ort der Terminart',
     'booking_ics' => 'Kalenderdatei (.ics) – als „Anhänge über Tokens“ eintragen',
     'booking_amount' => 'Bezahlter Betrag, z. B. „2.499,00 €“ (leer bei kostenlosen Terminen)',

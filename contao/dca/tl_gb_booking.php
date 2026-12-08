@@ -48,7 +48,7 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
+        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message,answers;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
     ],
     'fields' => [
         'id' => [
@@ -116,6 +116,11 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
         'message' => [
             'inputType' => 'textarea',
             'eval' => ['tl_class' => 'clr'],
+            'sql' => 'text NULL',
+        ],
+        'answers' => [
+            'inputType' => 'textarea',
+            'eval' => ['readonly' => true, 'rows' => 4, 'tl_class' => 'clr'],
             'sql' => 'text NULL',
         ],
         'zoomJoinUrl' => [

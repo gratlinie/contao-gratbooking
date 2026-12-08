@@ -13,7 +13,7 @@ use Contao\DC_Table;
 $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
     'config' => [
         'dataContainer' => DC_Table::class,
-        'ctable' => ['tl_gb_type', 'tl_gb_absence'],
+        'ctable' => ['tl_gb_type', 'tl_gb_absence', 'tl_gb_question'],
         'switchToEdit' => true,
         'sql' => [
             'keys' => [
@@ -38,6 +38,11 @@ $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
             'absences' => [
                 'href' => 'table=tl_gb_absence',
                 'icon' => 'bundles/gratliniegratbooking/icons/absence.svg',
+                'primary' => true,
+            ],
+            'questions' => [
+                'href' => 'table=tl_gb_question',
+                'icon' => 'bundles/gratliniegratbooking/icons/question.svg',
                 'primary' => true,
             ],
             'delete',

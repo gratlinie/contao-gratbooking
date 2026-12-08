@@ -119,6 +119,7 @@ class Notifier
             'booking_email' => $booking['email'],
             'booking_phone' => $booking['phone'],
             'booking_message' => (string) $booking['message'],
+            'booking_answers' => (string) ($booking['answers'] ?? ''),
             'booking_location' => $booking['zoomJoinUrl'] ? 'Zoom' : ($bookingType['location'] ?? ''),
             'booking_amount' => (float) ($booking['amount'] ?? 0) > 0 ? number_format((float) $booking['amount'], 2, ',', '.').' €' : '',
             'zoom_url' => (string) $booking['zoomJoinUrl'],

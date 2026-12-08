@@ -214,6 +214,66 @@
   margin: 0;
 }
 
+:where(.gb-chips) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+:where(.gb-chips legend) {
+  margin-block-end: 0.5rem;
+  padding: 0;
+}
+
+:where(.gb-chips__list) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+:where(.gb-chip) {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+:where(.gb-chip input) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+:where(.gb-chip span) {
+  padding: 0.6em 1em;
+  border: 1px solid color-mix(in srgb, var(--gb-accent) 45%, transparent);
+  border-radius: var(--gf-btn-radius, var(--gb-radius));
+  color: var(--gb-accent);
+  font-weight: var(--gf-font-weight-bold, 700);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+:where(.gb-chip:hover span) {
+  border-color: var(--gb-accent);
+  background: color-mix(in srgb, var(--gb-accent) 8%, transparent);
+}
+
+:where(.gb-chip input:focus-visible + span) {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 2px;
+}
+
+:where(.gb-chip input:checked + span) {
+  border-color: var(--gb-accent);
+  background: var(--gb-accent);
+  color: var(--gb-on-accent);
+}
+
+:where(.gb-done__answers) {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+
 :where(.gb-hp) {
   position: absolute;
   inline-size: 1px;

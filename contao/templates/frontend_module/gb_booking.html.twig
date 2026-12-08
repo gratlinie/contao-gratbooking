@@ -10,6 +10,7 @@
                 <h2 class="gb-done__title">{{ 'MSC.gb_done_title'|trans([], 'contao_default') }}</h2>
                 <p class="gb-done__when"><strong>{{ booking_type.title }}</strong><br>{{ when.date }}, {{ when.time }}</p>
                 {% if amount %}<p class="gb-done__paid">{{ 'MSC.gb_paid'|trans([amount], 'contao_default') }}</p>{% endif %}
+                {% if booking.answers|default %}<ul class="gb-done__answers">{% for line in booking.answers|split("\n") %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
                 <p>{{ 'MSC.gb_done_text'|trans([booking.email], 'contao_default') }}</p>
                 {% if booking.zoomJoinUrl %}<p><a class="gb-link" href="{{ booking.zoomJoinUrl }}" target="_blank" rel="noopener">{{ 'MSC.gb_zoom_link'|trans([], 'contao_default') }}</a></p>{% endif %}
             </div>
@@ -55,6 +56,36 @@
                         {{ gb.field('email', 'MSC.gb_email_label'|trans([], 'contao_default'), values, errors, 'email', true, 'autocomplete="email"') }}
                         {{ gb.field('phone', 'MSC.gb_phone'|trans([], 'contao_default'), values, errors, 'tel', false, 'autocomplete="tel"') }}
                     </div>
+                    {% for q in questions|default([]) %}
+                        {% set error = errors[q.field]|default %}
+                        {% if q.type == 'select' %}
+                            <div class="widget widget-select gb-question{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                                <label for="gb-{{ q.field }}"{% if q.mandatory %} class="mandatory"{% endif %}>{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</label>
+                                {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                                <select name="{{ q.field }}" id="gb-{{ q.field }}" class="select"{{ q.mandatory ? ' required' }}>
+                                    {% if q.mandatory and not (q.options|filter(o => o.selected)|length) %}<option value="">–</option>{% endif %}
+                                    {% for o in q.options %}<option value="{{ o.value }}"{{ o.selected ? ' selected' }}>{{ o.label }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        {% elseif q.type == 'chips' %}
+                            <fieldset class="widget widget-checkbox gb-question gb-chips{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                                <legend{% if q.mandatory %} class="mandatory"{% endif %}>{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</legend>
+                                {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                                <div class="gb-chips__list">
+                                    {% for o in q.options %}
+                                        <label class="gb-chip"><input type="checkbox" name="{{ q.field }}[]" value="{{ o.value }}"{{ o.selected ? ' checked' }}><span>{{ o.label }}</span></label>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        {% else %}
+                            <div class="widget widget-checkbox gb-question{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                                {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                                <fieldset class="checkbox_container{{ q.mandatory ? ' mandatory' }}">
+                                    <span><input type="checkbox" name="{{ q.field }}" id="gb-{{ q.field }}" class="checkbox" value="1"{{ q.checked ? ' checked' }}{{ q.mandatory ? ' required' }}> <label for="gb-{{ q.field }}">{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</label></span>
+                                </fieldset>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
                     {{ gb.field('message', 'MSC.gb_message'|trans([], 'contao_default'), values, errors, 'textarea') }}
                     <div class="gb-hp" aria-hidden="true"><label for="gb-website">Website</label><input type="text" name="website" id="gb-website" tabindex="-1" autocomplete="off"></div>
                     <div class="widget widget-checkbox mandatory{{ errors.privacy|default ? ' error' }}">
