@@ -14,7 +14,7 @@ class GratlinieGratBookingBundle extends AbstractBundle
      * Hängt an CSS und JS (?v=…), damit Browser nach einem Update nicht die alte Datei aus dem Cache nehmen.
      * Bei jedem Release mit geänderten Dateien in public/ erhöhen.
      */
-    public const ASSET_VERSION = '0.4.0';
+    public const ASSET_VERSION = '0.4.1';
 
     public function getPath(): string
     {

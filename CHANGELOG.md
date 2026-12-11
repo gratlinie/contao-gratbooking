@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-11)
+
+- Ist der Kopf des Buchungsmoduls ausgeblendet (`--gb-head-display: none`), fällt jetzt auch sein Abstand weg; vorher
+  blieb über dem Kalender ein Leerraum stehen
+
 ## 0.4.0 (2026-12-11)
 
 `contao:migrate` ausführen (neue Felder an Modul, Kalender, Zusatzfrage und Buchung; alle mit neutralem Standard).

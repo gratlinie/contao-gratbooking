@@ -49,12 +49,13 @@
   outline: none;
 }
 
-:where(.gb) > * + * {
+:where(.gb) > :where(:not(.gb-head)) + * {
   margin-block-start: var(--gb-gap);
 }
 
 :where(.gb-head) {
   display: var(--gb-head-display);
+  margin-block-end: var(--gb-gap);
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
