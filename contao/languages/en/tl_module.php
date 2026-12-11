@@ -10,3 +10,5 @@ $GLOBALS['TL_LANG']['tl_module']['gbConsent'] = ['Consent text (withdrawal)', 'O
 $GLOBALS['TL_LANG']['tl_module']['gbWithdrawalPage'] = ['Cancellation policy page', 'Linked after the consent.'];
 $GLOBALS['TL_LANG']['tl_module']['gbPrivacy'] = ['Consent text', 'Text next to the mandatory checkbox, HTML and insert tags allowed, e.g. a link {{link::9}}. Empty: default text mentioning Google Calendar and Zoom.'];
 $GLOBALS['TL_LANG']['tl_module']['gbJumpTo'] = ['Page after booking', 'Redirect here after booking (a page with a “Book appointment” module that shows the confirmation). Empty: confirmation in place.'];
+$GLOBALS['TL_LANG']['tl_module']['gbPreselect'] = ['Preselect the next free slot', 'Day and time are already selected on load (on a day change the first time of that day), the form follows right below.'];
+$GLOBALS['TL_LANG']['tl_module']['gbNoMessage'] = ['Without “message” field', 'Do not show the optional text field.'];

@@ -51,7 +51,7 @@ $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},title,timezone;{google_legend},googleCredentials,googleAccount,googleCalendarId,googleBusyCalendars;{zoom_legend},zoomAccountId,zoomClientId,zoomClientSecret;{organizer_legend},organizerName,organizerEmail;{rules_legend},cancelHours,reminderHours,managePage;{publish_legend},published',
+        'default' => '{title_legend},title,timezone,tzNote;{google_legend},googleCredentials,googleAccount,googleCalendarId,googleBusyCalendars;{zoom_legend},zoomAccountId,zoomClientId,zoomClientSecret;{organizer_legend},organizerName,organizerEmail;{rules_legend},cancelHours,reminderHours,managePage;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -71,6 +71,11 @@ $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
             'options_callback' => static fn (): array => array_combine(DateTimeZone::listIdentifiers(DateTimeZone::EUROPE), DateTimeZone::listIdentifiers(DateTimeZone::EUROPE)),
             'eval' => ['chosen' => true, 'tl_class' => 'w50'],
             'sql' => "varchar(64) NOT NULL default 'Europe/Berlin'",
+        ],
+        'tzNote' => [
+            'inputType' => 'text',
+            'eval' => ['maxlength' => 64, 'tl_class' => 'w50'],
+            'sql' => "varchar(64) NOT NULL default ''",
         ],
         'googleCredentials' => [
             'inputType' => 'textarea',

@@ -125,6 +125,8 @@ class BookingController extends AbstractBookingController
                 $template->set('when', Notifier::format((int) $booking['start'], (int) $booking['end'], $calendar['timezone']));
                 $template->set('amount', (float) $booking['amount'] > 0 ? BookingPayment::money((float) $booking['amount']) : null);
                 $template->set('reload_url', $request->getRequestUri());
+                $template->set('tz_note', (string) ($calendar['tzNote'] ?? ''));
+                $template->set('ics_url', $this->generateUrl('gratbooking_ics', ['token' => $booking['token']]));
 
                 return $this->respond($template);
             }
@@ -175,6 +177,7 @@ class BookingController extends AbstractBookingController
 
             if ([] === $errors) {
                 $values['answers'] = $this->answerText($questions, $answers);
+                $values['selection'] = $this->selectionText($questions, $answers);
 
                 // Bestätigung auf eigener Seite (Modul „Termin buchen“ dort zeigt sie an) oder an derselben Stelle
                 $jumpTo = $model->gbJumpTo ? PageModel::findPublishedById((int) $model->gbJumpTo) : null;
@@ -202,7 +205,7 @@ class BookingController extends AbstractBookingController
         }
 
         try {
-            $picker = $this->picker->build($type, $calendar, $request, $keep, $anchor);
+            $picker = $this->picker->build($type, $calendar, $request, $keep, $anchor, null, (bool) $model->gbPreselect);
         } catch (ApiException $exception) {
             $this->logger?->error('GratBooking: freie Termine nicht abrufbar – '.$exception->getMessage());
             $template->set('step', 'unavailable');
@@ -211,6 +214,8 @@ class BookingController extends AbstractBookingController
         }
 
         $template->set('step', 'pick');
+        $template->set('preselect', (bool) $model->gbPreselect);
+        $template->set('no_message', (bool) $model->gbNoMessage);
         $template->set('picker', $picker);
         $template->set('form_id', $formId);
         $template->set('values', $values);
@@ -318,6 +323,7 @@ class BookingController extends AbstractBookingController
             'title' => (string) $row['title'],
             'type' => (string) $row['type'],
             'mandatory' => (bool) $row['mandatory'],
+            'short' => (string) ($row['short'] ?? ''),
             'options' => 'checkbox' === $row['type'] ? [] : array_values(array_map(
                 static fn (array $o): array => ['value' => (string) ($o['value'] ?? ''), 'label' => (string) ($o['label'] ?? ''), 'default' => (bool) ($o['default'] ?? false)],
                 array_filter(StringUtil::deserialize($row['options'], true), static fn ($o): bool => \is_array($o) && '' !== ($o['label'] ?? '') && !($o['group'] ?? false)),
@@ -349,7 +355,7 @@ class BookingController extends AbstractBookingController
                 $picked = array_column(array_filter($q['options'], static fn (array $o): bool => $o['default']), 'value');
             }
 
-            $answers[$q['name']] = 'select' === $q['type'] ? \array_slice($picked, 0, 1) : $picked;
+            $answers[$q['name']] = \in_array($q['type'], ['select', 'choice'], true) ? \array_slice($picked, 0, 1) : $picked;
         }
 
         return $answers;
@@ -366,9 +372,12 @@ class BookingController extends AbstractBookingController
             $raw = $request->request->all()['gbq_'.$q['name']] ?? [];
             $raw = array_map('strval', \is_array($raw) ? $raw : [$raw]);
 
-            $answers[$q['name']] = 'checkbox' === $q['type']
-                ? (\in_array('1', $raw, true) ? ['1'] : [])
-                : array_values(array_intersect(array_column($q['options'], 'value'), $raw));
+            $picked = array_values(array_intersect(array_column($q['options'], 'value'), $raw));
+            $answers[$q['name']] = match ($q['type']) {
+                'checkbox' => \in_array('1', $raw, true) ? ['1'] : [],
+                'select', 'choice' => \array_slice($picked, 0, 1),
+                default => $picked,
+            };
         }
 
         return $answers;
@@ -414,6 +423,39 @@ class BookingController extends AbstractBookingController
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Kurzfassung für die Bestätigungsseite: die gewählten Antworten, mit der Kurzform der Frage davor
+     * („Beziehung, Paket Intensiv“). Häkchen nur, wenn eine Kurzform gesetzt ist.
+     */
+    private function selectionText(array $questions, array $answers): string
+    {
+        $parts = [];
+
+        foreach ($questions as $q) {
+            $picked = $answers[$q['name']] ?? [];
+
+            if ([] === $picked) {
+                continue;
+            }
+
+            if ('checkbox' === $q['type']) {
+                if ('' !== $q['short']) {
+                    $parts[] = $q['short'];
+                }
+
+                continue;
+            }
+
+            foreach ($q['options'] as $o) {
+                if (\in_array($o['value'], $picked, true)) {
+                    $parts[] = trim($q['short'].' '.$o['label']);
+                }
+            }
+        }
+
+        return implode(', ', $parts);
     }
 
     private function questionView(array $questions, array $answers): array

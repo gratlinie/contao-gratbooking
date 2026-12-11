@@ -11,6 +11,7 @@ $L['rules_legend'] = 'Absagen, Erinnerung, Verwalten';
 $L['publish_legend'] = 'Veröffentlichung';
 $L['title'] = ['Titel', 'Name im Backend, z. B. „Martin W. Wagner“.'];
 $L['timezone'] = ['Zeitzone', 'In dieser Zeitzone gelten die Wochenzeiten der Terminarten.'];
+$L['tzNote'] = ['Hinweis zur Zeitzone', 'Erscheint in Klammern nach Datum und Uhrzeit, z. B. „deutsche Zeit“. Leer: kein Hinweis.'];
 $L['googleCredentials'] = ['Schlüssel des Dienstkontos (JSON)', 'Inhalt der JSON-Datei einfügen, die Google beim Anlegen eines Schlüssels für das Dienstkonto herunterlädt. Nach dem Speichern wird er nicht mehr angezeigt; leer lassen behält den gespeicherten Schlüssel, neuer Inhalt ersetzt ihn. Gespeichert ohne Versionierung.'];
 $L['googleAccount'] = ['Adresse des Dienstkontos', 'Für diese Adresse den Kalender in Google freigeben: Einstellungen des Kalenders → „Für bestimmte Personen freigeben“ → „Änderungen an Terminen vornehmen“.'];
 $L['googleCalendarId'] = ['Kalender für Buchungen', 'Kalender-ID, in den gebuchte Termine eingetragen werden – meist die Gmail-Adresse, sonst unter „Kalender integrieren“ → „Kalender-ID“.'];

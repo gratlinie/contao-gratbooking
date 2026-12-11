@@ -46,8 +46,9 @@ $GLOBALS['TL_DCA']['tl_gb_question'] = [
     'palettes' => [
         '__selector__' => ['type'],
         'default' => '{title_legend},title,name,type,mandatory;{publish_legend},published',
-        'select' => '{title_legend},title,name,type,mandatory;{options_legend},options;{publish_legend},published',
-        'chips' => '{title_legend},title,name,type,mandatory;{options_legend},options;{publish_legend},published',
+        'select' => '{title_legend},title,name,type,mandatory,short;{options_legend},options;{publish_legend},published',
+        'chips' => '{title_legend},title,name,type,mandatory,short;{options_legend},options;{publish_legend},published',
+        'choice' => '{title_legend},title,name,type,mandatory,short;{options_legend},options;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -76,7 +77,7 @@ $GLOBALS['TL_DCA']['tl_gb_question'] = [
         ],
         'type' => [
             'inputType' => 'select',
-            'options' => ['select', 'chips', 'checkbox'],
+            'options' => ['select', 'chips', 'choice', 'checkbox'],
             'reference' => &$GLOBALS['TL_LANG']['tl_gb_question']['types'],
             'eval' => ['submitOnChange' => true, 'tl_class' => 'w50'],
             'sql' => "varchar(16) NOT NULL default 'select'",
@@ -85,6 +86,11 @@ $GLOBALS['TL_DCA']['tl_gb_question'] = [
             'inputType' => 'checkbox',
             'eval' => ['tl_class' => 'w50 m12'],
             'sql' => ['type' => 'boolean', 'default' => false],
+        ],
+        'short' => [
+            'inputType' => 'text',
+            'eval' => ['maxlength' => 64, 'tl_class' => 'w50'],
+            'sql' => "varchar(64) NOT NULL default ''",
         ],
         'options' => [
             'inputType' => 'optionWizard',

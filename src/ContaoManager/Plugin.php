@@ -27,8 +27,16 @@ class Plugin implements BundlePluginInterface, RoutingPluginInterface
 
     public function getRouteCollection(LoaderResolverInterface $resolver, KernelInterface $kernel): RouteCollection|null
     {
-        $path = __DIR__.'/../Controller/Backend';
+        $routes = new RouteCollection();
 
-        return $resolver->resolve($path, 'attribute')?->load($path, 'attribute');
+        foreach (['Backend', 'Frontend'] as $dir) {
+            $path = __DIR__.'/../Controller/'.$dir;
+
+            if ($loaded = $resolver->resolve($path, 'attribute')?->load($path, 'attribute')) {
+                $routes->addCollection($loaded);
+            }
+        }
+
+        return $routes;
     }
 }

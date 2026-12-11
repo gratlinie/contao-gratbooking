@@ -18,9 +18,10 @@ class Picker
     }
 
     /**
-     * @param array<string, string> $keep Parameter, die in allen Links bleiben (z. B. termin, token)
+     * @param array<string, string> $keep      Parameter, die in allen Links bleiben (z. B. termin, token)
+     * @param bool                  $preselect ohne gewählte Uhrzeit die erste freie des Tags vorauswählen
      */
-    public function build(array $type, array $calendar, Request $request, array $keep, string $anchor, int|null $excludeBooking = null): array
+    public function build(array $type, array $calendar, Request $request, array $keep, string $anchor, int|null $excludeBooking = null, bool $preselect = false): array
     {
         $tz = new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin');
         $now = time();
@@ -70,6 +71,10 @@ class Picker
         }
 
         $selected = (int) $request->query->get('zeit');
+
+        if ($preselect && '' !== $day && !\in_array($selected, array_column($byDay[$day], 'start'), true)) {
+            $selected = (int) $byDay[$day][0]['start'];
+        }
         $times = array_map(static fn (array $slot): array => [
             'start' => $slot['start'],
             'label' => (new \DateTimeImmutable('@'.$slot['start']))->setTimezone($tz)->format('H:i'),
@@ -92,6 +97,7 @@ class Picker
             'selected' => \in_array($selected, array_column($times, 'start'), true) ? $selected : null,
             'selected_label' => \in_array($selected, array_column($times, 'start'), true) ? Notifier::format($selected, $selected + (int) $type['duration'] * 60, $calendar['timezone']) : null,
             'empty' => [] === $slots,
+            'tz_note' => (string) ($calendar['tzNote'] ?? ''),
         ];
     }
 }

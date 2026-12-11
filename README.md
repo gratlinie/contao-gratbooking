@@ -25,20 +25,28 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
 - **Buchen** (Modul *Termin buchen*): Terminart → Monat → Uhrzeit → Kontaktdaten. Vor dem Speichern wird der Termin
   frisch gegen Google geprüft und der Kalender gesperrt (keine Doppelbuchung). Dann Zoom-Meeting, Eintrag im
   Google Kalender (mit Kontaktdaten und Zoom-Link), Mails. Scheitert ein Schritt, wird zurückgerollt.
-- **Zusatzfragen** je Kalender (Backend → Kalender → Zusatzfragen): Auswahlliste, Chips (Mehrfachauswahl) oder
-  Häkchen, optional Pflicht; erscheinen im Formular vor der Nachricht. Vorbelegung per URL-Parameter mit dem Feldnamen
+- **Zusatzfragen** je Kalender (Backend → Kalender → Zusatzfragen): Auswahlliste, Buttons mit mehreren Antworten,
+  Buttons mit einer Antwort (zweiter Klick hebt sie auf) oder Häkchen, optional Pflicht; erscheinen im Formular vor der
+  Nachricht. Mit *Kurzform* erscheint die Antwort in der Vorauswahl der Bestätigung („Paket Intensiv“,
+  `##booking_selection##`). Vorbelegung per URL-Parameter mit dem Feldnamen
   (`/termin?paket=kompakt&thema=beziehung`, mehrere Werte mit Komma), sonst die als Standard markierten Antworten; die
   Parameter bleiben beim Blättern im Kalender erhalten. Die Antworten stehen an der Buchung, im Google-Eintrag und im
   Token `##booking_answers##`.
+- **Vorauswahl** (Modul): nächsten freien Termin vorauswählen, Feld „Nachricht“ weglassen. Am Kalender ein Hinweis zur
+  Zeitzone („deutsche Zeit“), der hinter Datum und Uhrzeit steht.
 - **Bestätigungsseite** (Modul, Feld *Seite nach dem Buchen*): Nach dem Buchen geht es auf diese Seite
   (`?gebucht=<token>`); dort ein Modul *Termin buchen* einbinden, das die Bestätigung zeigt. Ohne gültige Buchung gibt
-  das Modul auf seiner Bestätigungsseite nichts aus. Ohne Seite bleibt die Bestätigung an derselben Stelle.
+  das Modul auf seiner Bestätigungsseite nichts aus. Ohne Seite bleibt die Bestätigung an derselben Stelle. Die Bestätigung
+  hat einen Button „Termin in Kalender eintragen“ (Kalenderdatei über `/_gratbooking/ics/<token>`).
 - **Verwalten** (Modul *Buchung verwalten*, Link aus der Mail): verschieben (Zoom und Google werden angepasst) oder
   absagen (beides wird gelöscht), bis zur Frist des Kalenders. Im Backend: Liste der Buchungen mit „Absagen“ (Mail an
   den Kunden); „Löschen“ entfernt Google-Eintrag und Zoom-Meeting ohne Mail.
 - **Mails** (Notification Center, Typen *Termin gebucht*, *verschoben*, *abgesagt*, *Erinnerung*): Tokens zu Termin,
   Kontakt, Zoom und Verwaltungs-Link; Kalenderdatei als Anhang (`##booking_ics##` in „Anhänge über Tokens“, gleiche UID
   bei Änderungen, `METHOD:CANCEL` bei Absage).
+- **Aussehen** über CSS-Variablen an `.gb`, z. B. `--gb-accent`, `--gb-day-radius`, `--gb-day-free-bg`,
+  `--gb-control-border`, `--gb-chip-selected-bg`, `--gb-picker-border`, `--gb-button-bg`; `--gb-mark-display: none`
+  blendet die Sternchen an Pflichtfeldern aus. Liste aller Variablen oben in `public/css/gratbooking.css`.
 - **Blättern ohne Neuladen**: `gratbooking.js` lädt beim Klick auf Monat, Tag, Uhrzeit, Verschieben oder Absagen nur den
   Buchungsbereich nach und führt die Adresse mit (Zurück/Neuladen funktionieren). Ohne JavaScript sind es normale
   Links, das Formular ist ein normales Formular. Antworten werden nie zwischengespeichert.

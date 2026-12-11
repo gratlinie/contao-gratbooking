@@ -1,5 +1,5 @@
-{# Terminauswahl: Monat mit buchbaren Tagen, darunter die Uhrzeiten des gewählten Tags. Nur Links, kein JavaScript nötig. #}
-{% macro picker(picker) %}
+{# Terminauswahl: Monat mit buchbaren Tagen, daneben die Uhrzeiten des gewählten Tags (darunter optional die Zusatzfragen). Nur Links, kein JavaScript nötig. #}
+{% macro picker(picker, extra = '') %}
     {% if picker.empty %}
         <p class="gb-empty">{{ 'MSC.gb_no_slots'|trans([], 'contao_default') }}</p>
     {% else %}
@@ -31,12 +31,15 @@
             </div>
             <div class="gb-times">
                 {% if picker.day %}
-                    <h3 class="gb-times__title">{{ picker.day_label }}</h3>
-                    <ul class="gb-times__list" role="list">
-                        {% for time in picker.times %}
-                            <li><a class="gb-time{{ time.selected ? ' is-selected' }}" href="{{ time.url }}" rel="nofollow"{% if time.selected %} aria-current="true"{% endif %}>{{ time.label }}</a></li>
-                        {% endfor %}
-                    </ul>
+                    <h3 class="gb-times__title">{{ picker.day_label }}{% if picker.tz_note|default %} <span class="gb-tz">({{ picker.tz_note }})</span>{% endif %}</h3>
+                    <div class="gb-times__body">
+                        <ul class="gb-times__list" role="list">
+                            {% for time in picker.times %}
+                                <li><a class="gb-time{{ time.selected ? ' is-selected' }}" href="{{ time.url }}" rel="nofollow"{% if time.selected %} aria-current="true"{% endif %}>{{ time.label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% if extra|trim is not empty %}<div class="gb-times__extra">{{ extra }}</div>{% endif %}
+                    </div>
                 {% else %}
                     <p class="gb-empty">{{ 'MSC.gb_no_slots_month'|trans([], 'contao_default') }}</p>
                 {% endif %}

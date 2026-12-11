@@ -11,6 +11,7 @@ $L['rules_legend'] = 'Cancellation, reminder, management';
 $L['publish_legend'] = 'Publishing';
 $L['title'] = ['Title', 'Name in the back end.'];
 $L['timezone'] = ['Time zone', 'The weekly hours of the appointment types apply in this time zone.'];
+$L['tzNote'] = ['Time zone note', 'Shown in brackets after date and time, e.g. “German time”. Empty: no note.'];
 $L['googleCredentials'] = ['Service account key (JSON)', 'Paste the JSON file Google downloads when you create a key for the service account. It is not shown again after saving; leave empty to keep it, new content replaces it. Stored without versioning.'];
 $L['googleAccount'] = ['Service account address', 'Share the calendar with this address in Google: calendar settings → “Share with specific people” → “Make changes to events”.'];
 $L['googleCalendarId'] = ['Calendar for bookings', 'Calendar ID the bookings are written to – usually the Gmail address, otherwise under “Integrate calendar” → “Calendar ID”.'];

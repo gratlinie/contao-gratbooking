@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.4.0 (2026-12-11)
+
+`contao:migrate` ausführen (neue Felder an Modul, Kalender, Zusatzfrage und Buchung; alle mit neutralem Standard).
+
+- Neu: Modul *Termin buchen* mit **Nächsten freien Termin vorauswählen** (Tag und erste Uhrzeit sind beim Aufruf
+  gewählt, beim Tageswechsel die erste Uhrzeit des Tags) und **Ohne Feld „Nachricht“**
+- Neu: Zusatzfrage-Art **Eine Antwort (Buttons, abwählbar)** – wie die Chips, aber nur eine Antwort, ein zweiter Klick
+  hebt sie auf. Feld **Kurzform** an der Frage für die neue **Vorauswahl** („Beziehung, Paket Intensiv“) auf der
+  Bestätigungsseite und im Token `##booking_selection##`
+- Neu: **Hinweis zur Zeitzone** am Kalender (z. B. „deutsche Zeit“) nach Datum und Uhrzeit, Token `##timezone_note##`
+- Neu: Tokens `##booking_weekday##`, `##booking_day##` (TT.MM.JJJJ) und `##booking_from##` (HH:MM) für Betreffzeilen
+- Neu: Button **Termin in Kalender eintragen** auf der Bestätigung (Kalenderdatei über `/_gratbooking/ics/<token>`)
+- Eingaben im Formular (auch Auswahl-Buttons) bleiben beim Wechsel von Tag oder Uhrzeit erhalten
+- Pflichtfelder: ruhiger Hinweis am Feld beim Absenden statt der Browser-Meldung; Text vor dem Absende-Button über
+  `$GLOBALS['TL_LANG']['MSC']['gb_book_hint']` (Standard leer)
+- **Sichtbare Änderung:** Zusatzfragen stehen in der rechten Spalte unter den Uhrzeiten (das Formular umschließt dazu die
+  Terminauswahl); Monatstitel und Tagestitel beginnen auf einer Höhe, Kalender und Uhrzeiten ebenso (CSS-Subgrid ab 40rem).
+- **Sichtbare Änderung:** Bestätigung neu aufgebaut (Dachzeile „Dein Termin“, Datum als Überschrift, Uhrzeit, Terminart,
+  Vorauswahl, Text, Kalender-Button). Der Zoom-Link steht nicht mehr auf der Seite, nur noch in der Mail. Liste der
+  Antworten entfällt dort (steht weiter in Mail und Backend).
+- CSS-Variablen für Tage, Uhrzeiten, Auswahl-Buttons, Rahmen des Kalenders, Bestätigung und Button
+  (`--gb-day-*`, `--gb-control-*`, `--gb-chip-selected-*`, `--gb-picker-*`, `--gb-done-*`, `--gb-button-*`,
+  `--gb-head-display`, `--gb-mark-display` zum Ausblenden der Sternchen); Uhrzeiten und Buttons mindestens 2,75rem hoch
+- CSS und JS mit Versionskennung (`?v=`), damit Browser nach Updates nicht die alte Datei aus dem Cache nehmen
+- Backend: Schaltfläche **Löschen** in der Buchungsliste ergänzt (war beschrieben, fehlte aber); löscht ohne Mail und
+  entfernt Google-Eintrag und Zoom-Meeting
+
 ## 0.3.0 (2026-12-08)
 
 `contao:migrate` ausführen (neue Tabelle `tl_gb_question`, neue Felder an Buchung und Modul).

@@ -2,8 +2,8 @@
 {% import '@Contao/component/_gb_picker.html.twig' as gb %}
 
 {% block content %}
-    {% add 'gratbooking_css' to head %}<link rel="stylesheet" href="{{ asset('css/gratbooking.css', 'gratlinie_grat_booking') }}">{% endadd %}
-    {% add 'gratbooking_js' to body %}<script src="{{ asset('js/gratbooking.js', 'gratlinie_grat_booking') }}" defer></script>{% endadd %}
+    {% add 'gratbooking_css' to head %}<link rel="stylesheet" href="{{ asset('css/gratbooking.css', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}">{% endadd %}
+    {% add 'gratbooking_js' to body %}<script src="{{ asset('js/gratbooking.js', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}" defer></script>{% endadd %}
     <div class="gb" id="{{ anchor }}">
         {% if step == 'missing' %}
             <p class="gb-empty">{{ 'MSC.gb_missing'|trans([], 'contao_default') }}</p>

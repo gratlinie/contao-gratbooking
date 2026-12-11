@@ -10,6 +10,12 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
 class GratlinieGratBookingBundle extends AbstractBundle
 {
+    /**
+     * Hängt an CSS und JS (?v=…), damit Browser nach einem Update nicht die alte Datei aus dem Cache nehmen.
+     * Bei jedem Release mit geänderten Dateien in public/ erhöhen.
+     */
+    public const ASSET_VERSION = '0.4.0';
+
     public function getPath(): string
     {
         return \dirname(__DIR__);

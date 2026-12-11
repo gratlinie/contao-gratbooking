@@ -45,10 +45,11 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
                 'attributes' => 'onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['tl_gb_booking']['cancelConfirm'] ?? 'Termin absagen?') . '\'))return false"',
             ],
             'show',
+            'delete',
         ],
     ],
     'palettes' => [
-        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message,answers;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
+        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message,answers,selection;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
     ],
     'fields' => [
         'id' => [
@@ -121,6 +122,11 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
         'answers' => [
             'inputType' => 'textarea',
             'eval' => ['readonly' => true, 'rows' => 4, 'tl_class' => 'clr'],
+            'sql' => 'text NULL',
+        ],
+        'selection' => [
+            'inputType' => 'text',
+            'eval' => ['readonly' => true, 'tl_class' => 'clr long'],
             'sql' => 'text NULL',
         ],
         'zoomJoinUrl' => [
