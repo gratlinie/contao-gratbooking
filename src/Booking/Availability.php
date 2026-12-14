@@ -78,8 +78,45 @@ class Availability
         }));
     }
 
+    /**
+     * Freie Zeiten vom jetzigen Zeitpunkt bis zum Horizont, begrenzt auf die ersten „Termintage“ der Terminart.
+     *
+     * @return list<array{start: int, end: int}>
+     */
+    public function offered(array $type, array $calendar, int|null $excludeBooking = null): array
+    {
+        $now = time();
+        $slots = $this->slots($type, $calendar, $now, $now + ((int) $type['horizon'] + 1) * 86400, $excludeBooking);
+
+        return self::limitDays($slots, (int) ($type['maxDays'] ?? 0), new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin'));
+    }
+
+    /**
+     * @param list<array{start: int, end: int}> $slots
+     *
+     * @return list<array{start: int, end: int}>
+     */
+    public static function limitDays(array $slots, int $maxDays, \DateTimeZone $tz): array
+    {
+        if ($maxDays < 1) {
+            return $slots;
+        }
+
+        $days = [];
+
+        return array_values(array_filter($slots, static function (array $slot) use (&$days, $maxDays, $tz): bool {
+            $days[(new \DateTimeImmutable('@'.$slot['start']))->setTimezone($tz)->format('Y-m-d')] = true;
+
+            return \count($days) <= $maxDays;
+        }));
+    }
+
     public function isFree(array $type, array $calendar, int $start, int|null $excludeBooking = null): bool
     {
+        if ((int) ($type['maxDays'] ?? 0) > 0 && !\in_array($start, array_column($this->offered($type, $calendar, $excludeBooking), 'start'), true)) {
+            return false;
+        }
+
         foreach ($this->slots($type, $calendar, $start, $start + (int) $type['duration'] * 60, $excludeBooking, true) as $slot) {
             if ($slot['start'] === $start) {
                 return true;

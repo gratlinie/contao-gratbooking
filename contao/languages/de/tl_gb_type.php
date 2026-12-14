@@ -17,6 +17,7 @@ $L['bufferBefore'] = ['Puffer davor', 'Minuten, die vor dem Termin frei sein mü
 $L['bufferAfter'] = ['Puffer danach', 'Minuten, die nach dem Termin frei sein müssen.'];
 $L['leadTime'] = ['Vorlauf', 'Frühestens so viele Stunden ab jetzt buchbar.'];
 $L['horizon'] = ['Horizont', 'Höchstens so viele Tage im Voraus buchbar.'];
+$L['maxDays'] = ['Termintage', 'Nur die nächsten so vielen Tage mit freien Zeiten anbieten (innerhalb des Horizonts). Abwesenheiten und belegte Tage zählen nicht mit. 0 = alle Tage im Horizont.'];
 $L['maxPerDay'] = ['Höchstens pro Tag', 'Termine dieser Art je Tag, 0 = unbegrenzt.'];
 foreach (['Mo' => 'Montag', 'Tu' => 'Dienstag', 'We' => 'Mittwoch', 'Th' => 'Donnerstag', 'Fr' => 'Freitag', 'Sa' => 'Samstag', 'Su' => 'Sonntag'] as $key => $day) {
     $L['hours'.$key] = [$day, 'Zeitfenster wie „09:00-12:00, 14:00-18:00“; leer = nicht buchbar.'];

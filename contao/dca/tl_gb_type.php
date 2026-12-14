@@ -40,7 +40,7 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu;{meeting_legend},zoom,location;{publish_legend},published',
+        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxDays,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu;{meeting_legend},zoom,location;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -102,6 +102,11 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
             'inputType' => 'text',
             'eval' => ['rgxp' => 'natural', 'minval' => 1, 'maxlength' => 4, 'tl_class' => 'w50'],
             'sql' => 'smallint(5) unsigned NOT NULL default 56',
+        ],
+        'maxDays' => [
+            'inputType' => 'text',
+            'eval' => ['rgxp' => 'natural', 'maxlength' => 3, 'tl_class' => 'w50'],
+            'sql' => 'smallint(5) unsigned NOT NULL default 0',
         ],
         'maxPerDay' => [
             'inputType' => 'text',

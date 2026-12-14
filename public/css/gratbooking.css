@@ -346,9 +346,11 @@
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
-:where(.gb-chip:hover span) {
-  border-color: var(--gb-control-border-hover);
-  background: var(--gb-control-bg-hover);
+@media (hover: hover) {
+  :where(.gb-chip:hover span) {
+    border-color: var(--gb-control-border-hover);
+    background: var(--gb-control-bg-hover);
+  }
 }
 
 :where(.gb-chip input:focus-visible + span) {

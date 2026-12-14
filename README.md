@@ -15,8 +15,8 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
 - **Kalender** (Backend → Inhalte → Terminarten): Verbindung zu Google (Dienstkonto) und Zoom (Server-to-Server-App),
   Gastgeber, Fristen für Absagen und Erinnerung, Seite zum Verwalten. Zugangsdaten nur dort, ohne Versionierung; der
   Google-Schlüssel wird nach dem Speichern nicht mehr angezeigt. Beim Speichern werden beide Verbindungen geprüft.
-- **Terminarten** je Kalender: Dauer, Raster der Anfangszeiten, Puffer davor/danach, Vorlauf, Horizont, Höchstzahl pro
-  Tag, buchbare Zeiten je Wochentag („09:00-12:00, 14:00-18:00“), Zoom ja/nein oder ein Ort.
+- **Terminarten** je Kalender: Dauer, Raster der Anfangszeiten, Puffer davor/danach, Vorlauf, Horizont, Termintage (nur
+  die nächsten n Tage mit freien Zeiten), Höchstzahl pro Tag, buchbare Zeiten je Wochentag („09:00-12:00, 14:00-18:00“), Zoom ja/nein oder ein Ort.
 - **Abwesenheiten** je Kalender (Urlaub, Fortbildung …): Von–Bis per Datumsauswahl, an diesen Tagen bietet keine
   Terminart Termine an; bestehende Buchungen bleiben.
 - **Freie Termine** = Wochenzeiten minus Abwesenheiten minus belegte Zeiten aller angegebenen Google-Kalender

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-14)
+
+`contao:migrate` ausführen (neues Feld an der Terminart).
+
+- Terminart: neues Feld **Termintage** – bietet nur die nächsten n Tage mit freien Zeiten an (innerhalb des
+  Horizonts). Abwesenheiten und ausgebuchte Tage zählen nicht mit, der nächste freie Tag rückt nach. Gilt auch beim
+  Absenden und Verschieben. Standard 0 = wie bisher alle Tage im Horizont
+- Auswahl-Buttons der Zusatzfragen: Hover-Optik nur noch bei Geräten mit Maus; auf dem Handy blieb sie nach dem
+  Abwählen stehen und sah aus wie ausgewählt
+
 ## 0.4.1 (2026-12-11)
 
 - Ist der Kopf des Buchungsmoduls ausgeblendet (`--gb-head-display: none`), fällt jetzt auch sein Abstand weg; vorher

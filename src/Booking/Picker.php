@@ -24,8 +24,7 @@ class Picker
     public function build(array $type, array $calendar, Request $request, array $keep, string $anchor, int|null $excludeBooking = null, bool $preselect = false): array
     {
         $tz = new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin');
-        $now = time();
-        $slots = $this->availability->slots($type, $calendar, $now, $now + ((int) $type['horizon'] + 1) * 86400, $excludeBooking);
+        $slots = $this->availability->offered($type, $calendar, $excludeBooking);
 
         $byDay = [];
 

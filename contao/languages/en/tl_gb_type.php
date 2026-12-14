@@ -17,6 +17,7 @@ $L['bufferBefore'] = ['Buffer before', 'Minutes that must be free before the app
 $L['bufferAfter'] = ['Buffer after', 'Minutes that must be free after the appointment.'];
 $L['leadTime'] = ['Lead time', 'Bookable at the earliest this many hours from now.'];
 $L['horizon'] = ['Horizon', 'Bookable at most this many days in advance.'];
+$L['maxDays'] = ['Booking days', 'Only offer the next this many days with free times (within the horizon). Absences and fully booked days do not count. 0 = all days within the horizon.'];
 $L['maxPerDay'] = ['Maximum per day', 'Appointments of this type per day, 0 = unlimited.'];
 foreach (['Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thursday', 'Fr' => 'Friday', 'Sa' => 'Saturday', 'Su' => 'Sunday'] as $key => $day) {
     $L['hours'.$key] = [$day, 'Time windows like “09:00-12:00, 14:00-18:00”; empty = not bookable.'];
