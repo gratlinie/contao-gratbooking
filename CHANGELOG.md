@@ -13,6 +13,8 @@
 - Neu: Formularfeld **Terminauswahl** für den Formulargenerator. Der Kalender steht im eigenen Formular, auf Wunsch mit
   der Auswahl „Termin buchen“ oder „nur Anfrage“ davor; gebucht wird beim Absenden. Das Modul *Termin buchen* bleibt
   unverändert
+- Neu: In „Termin gebucht“ stehen mit dem Feld *Terminauswahl* alle Formularfelder als `##form_feldname##` bereit, z. B.
+  für eine Tabelle mit eigenen Bezeichnungen
 - Neu: Tokens `##booking_answers_html##` und `##booking_message_html##` für gestaltete Mails (maskiert, mit
   Zeilenumbrüchen)
 - Name und Telefon enthalten in den Mails keine spitzen Klammern mehr, damit niemand HTML einschleusen kann

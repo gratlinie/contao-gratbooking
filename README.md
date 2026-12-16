@@ -113,6 +113,9 @@ Anfrageformular.
 - **Mails:** Mit Termin gehen nur die Benachrichtigungen „Termin gebucht“ raus, die Benachrichtigung des Formulars
   entfällt; statt der Bestätigung des Formulars erscheint der gebuchte Termin. Eine am Formular eingestellte
   Weiterleitungsseite, der Versand per E-Mail und das Speichern in einer Tabelle laufen in beiden Fällen.
+- **Angaben in der Mail gliedern:** In „Termin gebucht“ gibt es jedes Formularfeld als `##form_feldname##` (bei
+  Auswahlfeldern die Bezeichnung), passend zu `{if form_feldname!=""}…{endif}`. In Verschoben, Abgesagt und Erinnerung
+  stehen nur die Buchungsdaten und `##booking_answers##`.
 - **Direkt auswählen:** Links auf `#feldname` (mit Termin) und `#feldname-ohne` springen zur Karte und wählen sie aus,
   beim Feldnamen `Termin` also `#termin` und `#termin-ohne`.
 - Seiten mit dem Feld werden nicht zwischengespeichert.

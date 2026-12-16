@@ -38,13 +38,14 @@ class BookingService
 
     /**
      * @param array{firstname: string, lastname: string, email: string, phone: string, message: string, answers?: string} $contact
+     * @param array<string, string> $tokens zusätzliche Tokens für die Benachrichtigung „Termin gebucht“
      *
      * @throws SlotTakenException wenn der Termin inzwischen vergeben ist
      * @throws ApiException       wenn Google oder Zoom scheitern
      */
-    public function book(array $type, array $calendar, int $start, array $contact): array
+    public function book(array $type, array $calendar, int $start, array $contact, array $tokens = []): array
     {
-        return $this->locked($calendar, function () use ($type, $calendar, $start, $contact): array {
+        return $this->locked($calendar, function () use ($type, $calendar, $start, $contact, $tokens): array {
             if (!$this->availability->isFree($type, $calendar, $start)) {
                 throw new SlotTakenException();
             }
@@ -60,7 +61,7 @@ class BookingService
                 throw $exception;
             }
 
-            $this->notifier->send(BookedNotificationType::NAME, $booking);
+            $this->notifier->send(BookedNotificationType::NAME, $booking, $tokens);
             $this->cacheTagManager->invalidateTags(['contao.db.tl_gb_booking']);
 
             return $booking;

@@ -71,7 +71,7 @@ class BookSlotListener
         }
 
         try {
-            $booking = $this->bookings->book($data['type'], $data['calendar'], $start, $contact);
+            $booking = $this->bookings->book($data['type'], $data['calendar'], $start, $contact, $this->tokens($submitted, $fields, $slot->name));
         } catch (SlotTakenException) {
             $form->addError($messages['gb_slot_taken']);
 
@@ -151,6 +151,25 @@ class BookSlotListener
             'message' => '',
             'answers' => implode("\n", $answers),
         ];
+    }
+
+    /**
+     * Alle Felder als ##form_feldname##, bei Auswahlfeldern mit der Bezeichnung; maskiert wie im Formulargenerator.
+     *
+     * @return array<string, string>
+     */
+    private function tokens(array $submitted, array $fields, string $slot): array
+    {
+        $tokens = [];
+
+        foreach ($submitted as $name => $value) {
+            if ($name !== $slot) {
+                $text = $value ? $this->text($value, $fields[$name] ?? null) : '';
+                $tokens['form_'.$name] = strtr($text, ['<' => '&lt;', '>' => '&gt;', '"' => '&quot;', "'" => '&#039;']);
+            }
+        }
+
+        return $tokens;
     }
 
     /**

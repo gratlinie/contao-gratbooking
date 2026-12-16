@@ -23,7 +23,7 @@ abstract class AbstractBookingNotificationType implements NotificationTypeInterf
         'organizer_name', 'calendar_title', 'backend_url',
     ];
 
-    public function __construct(private readonly TokenDefinitionFactoryInterface $factory)
+    public function __construct(protected readonly TokenDefinitionFactoryInterface $factory)
     {
     }
 
