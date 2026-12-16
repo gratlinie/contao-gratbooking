@@ -25,6 +25,7 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
 - **Buchen** (Modul *Termin buchen*): Terminart → Monat → Uhrzeit → Kontaktdaten. Vor dem Speichern wird der Termin
   frisch gegen Google geprüft und der Kalender gesperrt (keine Doppelbuchung). Dann Zoom-Meeting, Eintrag im
   Google Kalender (mit Kontaktdaten und Zoom-Link), Mails. Scheitert ein Schritt, wird zurückgerollt.
+- **Termin im eigenen Formular** (Formulargenerator, Feld *Terminauswahl*): siehe [unten](#termin-im-eigenen-formular).
 - **Zusatzfragen** je Kalender (Backend → Kalender → Zusatzfragen): Auswahlliste, Buttons mit mehreren Antworten,
   Buttons mit einer Antwort (zweiter Klick hebt sie auf) oder Häkchen, optional Pflicht; erscheinen im Formular vor der
   Nachricht. Mit *Kurzform* erscheint die Antwort in der Vorauswahl der Bestätigung („Paket Intensiv“,
@@ -95,6 +96,26 @@ Kalenderdatei kommt aus dem Notification Center.
 3. **Account-ID, Client-ID, Client-Secret** in den Kalender eintragen, speichern („Zoom-Anmeldung erfolgreich“).
 
 Im kostenlosen Basic-Konto enden Meetings mit mehreren Teilnehmern nach 40 Minuten.
+
+## Termin im eigenen Formular
+
+Das Feld *Terminauswahl* (Inhalte → Formulare) bringt den Kalender in ein normales Contao-Formular, z. B. in ein
+Anfrageformular.
+
+- **Terminart** wählen; bezahlte Terminarten gehen nur im Modul *Termin buchen*. Ein Feld je Formular.
+- Ist das Feld **kein Pflichtfeld**, stehen davor zwei Karten: mit Termin (Kalender klappt auf) oder ohne (voreingestellt).
+  Titel und Texte der Karten sind am Feld einstellbar. Ist es **Pflichtfeld**, steht der Kalender immer da. Der
+  Absende-Knopf heißt mit Termin „Termin verbindlich buchen“, sonst wie im Formular eingestellt.
+- **Kontaktdaten** erkennt GratBooking am Feldnamen: `email` (nötig), `name` oder `vorname`/`nachname` bzw.
+  `firstname`/`lastname`, `phone` oder `telefon`. Alle anderen ausgefüllten Felder stehen als „Frage: Antwort“ an der
+  Buchung, im Google-Eintrag und in `##booking_answers##` (für HTML-Mails `##booking_answers_html##`).
+- **Beim Absenden** wird der Termin frisch geprüft und gebucht. Ist er inzwischen vergeben, bleiben alle Eingaben stehen.
+- **Mails:** Mit Termin gehen nur die Benachrichtigungen „Termin gebucht“ raus, die Benachrichtigung des Formulars
+  entfällt; statt der Bestätigung des Formulars erscheint der gebuchte Termin. Eine am Formular eingestellte
+  Weiterleitungsseite, der Versand per E-Mail und das Speichern in einer Tabelle laufen in beiden Fällen.
+- **Direkt auswählen:** Links auf `#feldname` (mit Termin) und `#feldname-ohne` springen zur Karte und wählen sie aus,
+  beim Feldnamen `Termin` also `#termin` und `#termin-ohne`.
+- Seiten mit dem Feld werden nicht zwischengespeichert.
 
 ## Cronjob
 

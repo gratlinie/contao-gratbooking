@@ -57,3 +57,10 @@ $GLOBALS['TL_LANG']['MSC']['gb_waiting_text'] = 'Sobald die Zahlung bestätigt i
 $GLOBALS['TL_LANG']['MSC']['gb_waiting_reload'] = 'Seite neu laden';
 $GLOBALS['TL_LANG']['MSC']['gb_paid'] = 'Bezahlt: %s';
 $GLOBALS['TL_LANG']['MSC']['gb_manage_until_paid'] = 'Du kannst den Termin bis %s verschieben. Für eine Absage melde dich bitte direkt %s.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_skip'] = 'Ohne Termin anfragen';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_picked'] = 'Ausgewählt: %s';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint'] = 'Der Termin wird in einem Google Kalender eingetragen. Die Bestätigung mit Kalenderdatei kommt per E-Mail.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint_zoom'] = 'Das Gespräch findet über Zoom statt, der Termin wird in einem Google Kalender eingetragen. Link und Kalenderdatei kommen per E-Mail.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint_meet'] = 'Das Gespräch findet über Google Meet statt, der Termin wird in einem Google Kalender eingetragen. Link und Kalenderdatei kommen per E-Mail.';
+
+$GLOBALS['TL_LANG']['FFL']['gb_slot'] = ['Terminauswahl', 'Kalender mit freien Zeiten; beim Absenden des Formulars wird der Termin gebucht.'];

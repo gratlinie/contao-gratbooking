@@ -1,0 +1,13 @@
+{# Bestätigung einer Buchung: im Modul „Termin buchen“ und nach einem Formular mit Terminauswahl. #}
+<div class="gb-done" role="status">
+    <p class="gb-done__title">{{ 'MSC.gb_done_title'|trans([], 'contao_default') }}</p>
+    <h2 class="gb-done__date">{{ when.date }}</h2>
+    <p class="gb-done__time">{{ when.time }}{% if tz_note %} <span class="gb-tz">({{ tz_note }})</span>{% endif %}</p>
+    <div class="gb-done__details">
+        <p class="gb-done__type">{{ booking_type.title }}</p>
+        {% if booking.selection|default %}<p class="gb-done__selection">{{ 'MSC.gb_selection'|trans([booking.selection], 'contao_default') }}</p>{% endif %}
+        {% if amount %}<p class="gb-done__paid">{{ 'MSC.gb_paid'|trans([amount], 'contao_default') }}</p>{% endif %}
+    </div>
+    <p class="gb-done__text">{{ 'MSC.gb_done_text'|trans(['<strong>' ~ booking.email|e ~ '</strong>'], 'contao_default')|raw }}</p>
+    <p class="gb-done__actions"><a class="gb-button" href="{{ ics_url }}" download="termin.ics" rel="nofollow">{{ 'MSC.gb_ics'|trans([], 'contao_default') }}</a></p>
+</div>

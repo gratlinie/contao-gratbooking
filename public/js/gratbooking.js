@@ -83,8 +83,12 @@
             container.replaceWith(fresh);
             restore(fresh, state);
 
+            // Formularfeld: alte Meldung („Termin vergeben“) gilt für die neue Auswahl nicht mehr
+            fresh.closest('.gb-slot__body')?.querySelector(':scope > .error')?.remove();
+
             if (push) {
                 history.pushState({ gb: fresh.id }, '', url);
+                shown = address();
             }
 
             const heading = focusTarget(fresh, kind);
@@ -202,11 +206,87 @@
         }
     });
 
+    // Sprunglinks lösen auch popstate aus: nur neu laden, wenn sich die Auswahl in der Adresse geändert hat
+    const address = () => window.location.pathname + window.location.search;
+    let shown = address();
+
     window.addEventListener('popstate', () => {
         const container = document.querySelector(selector);
 
-        if (container) {
+        if (container && address() !== shown) {
+            shown = address();
             swap(container, window.location.href, 'other', false);
         }
     });
+
+    // Formularfeld „Terminauswahl“: Der Absende-Knopf heißt mit Termin anders als ohne
+    const syncSubmit = (slot) => {
+        const button = slot.closest('form')?.querySelector('button[type="submit"], input[type="submit"]');
+
+        if (!button) {
+            return;
+        }
+
+        const key = 'INPUT' === button.tagName ? 'value' : 'textContent';
+        button.dataset.gbDefault ??= button[key];
+        button[key] = slot.querySelector('.gb-choice input[value="skip"]:checked') ? button.dataset.gbDefault : slot.dataset.gbSubmit;
+    };
+
+    const syncAll = () => document.querySelectorAll('.gb-slot').forEach(syncSubmit);
+
+    // Links auf eine der beiden Karten (z. B. „Termin buchen“ im Kopfbild: #termin) wählen sie gleich aus
+    const choose = (hash) => {
+        const input = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)))?.querySelector(':scope.gb-choice__item > input');
+
+        if (input) {
+            input.checked = true;
+            syncAll();
+        }
+    };
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href*="#"]');
+
+        if (link && link.origin === window.location.origin && link.pathname === window.location.pathname) {
+            choose(link.hash);
+        }
+    });
+
+    document.addEventListener('change', (event) => {
+        if (event.target.closest('.gb-choice')) {
+            syncAll();
+        }
+    });
+
+    // Contao ersetzt das Formular nach dem Absenden: Knopf abgleichen und Bestätigung oder Fehler ins Bild holen
+    document.addEventListener('ajax-form-onload', (event) => {
+        const { form } = event.detail;
+
+        if (!form.querySelector('.gb-slot')) {
+            return;
+        }
+
+        const parent = form.parentElement;
+
+        setTimeout(() => {
+            syncAll();
+            const done = parent.querySelector('.gb-done');
+
+            // Die gebuchte Zeit nicht in der Adresse stehen lassen
+            if (done) {
+                history.replaceState(null, '', window.location.pathname);
+                shown = address();
+            }
+
+            const target = done ?? parent.querySelector('.error') ?? parent;
+            const rect = target.getBoundingClientRect();
+
+            if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }
+        });
+    });
+
+    syncAll();
+    choose(window.location.hash);
 })();

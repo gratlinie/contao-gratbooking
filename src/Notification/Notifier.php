@@ -105,6 +105,9 @@ class Notifier
         fwrite($stream, $ics);
         rewind($stream);
         $adminEmail = $this->framework->getAdapter(\Contao\Config::class)->get('adminEmail');
+        // Eingaben dürfen in gestalteten Mails kein HTML einschleusen
+        $plain = static fn (string $value): string => str_replace(['<', '>'], '', $value);
+        $html = static fn (string $value): string => preg_replace('/\R/', '<br>', htmlspecialchars($value, ENT_QUOTES));
 
         return [
             'booking_id' => $booking['id'],
@@ -117,12 +120,14 @@ class Notifier
             'booking_start' => self::datetime((int) $booking['start'], $tz, 'Y-m-d H:i'),
             'booking_end' => self::datetime((int) $booking['end'], $tz, 'Y-m-d H:i'),
             'booking_duration' => (string) intdiv((int) $booking['end'] - (int) $booking['start'], 60),
-            'booking_firstname' => $booking['firstname'],
-            'booking_lastname' => $booking['lastname'],
+            'booking_firstname' => $plain($booking['firstname']),
+            'booking_lastname' => $plain($booking['lastname']),
             'booking_email' => $booking['email'],
-            'booking_phone' => $booking['phone'],
+            'booking_phone' => $plain($booking['phone']),
             'booking_message' => (string) $booking['message'],
+            'booking_message_html' => $html((string) $booking['message']),
             'booking_answers' => (string) ($booking['answers'] ?? ''),
+            'booking_answers_html' => $html((string) ($booking['answers'] ?? '')),
             'booking_selection' => (string) ($booking['selection'] ?? ''),
             'timezone_note' => (string) ($calendar['tzNote'] ?? ''),
             'booking_location' => $booking['zoomJoinUrl'] ? 'Zoom' : (($booking['meetUrl'] ?? '') ? 'Google Meet' : ($bookingType['location'] ?? '')),

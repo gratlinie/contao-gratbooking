@@ -2,7 +2,7 @@
 
 ## 0.6.0 (in Arbeit)
 
-`contao:migrate` ausführen (neue Felder an Terminart und Buchung, Standard aus).
+`contao:migrate` ausführen (neue Felder an Terminart, Buchung und Formularfeld, Standard aus).
 
 - Neu: **Google Meet** als Alternative zu Zoom. Terminart → Ort → *Google Meet anlegen* erzeugt bei jeder Buchung einen
   eigenen Meet-Link im Google-Eintrag; er steht in Bestätigung, Erinnerung, Kalenderdatei und auf der
@@ -10,6 +10,12 @@
 - Neu: Kalender lässt sich mit einem **Google-Konto** verbinden (OAuth-Client statt Dienstkonto, Knopf *Mit Google
   verbinden*). Für Google Meet nötig, Freigaben entfallen. Kalender mit Dienstkonto laufen weiter wie bisher
 - Neu: Token `##meeting_url##` (Link zum Meeting, egal ob Zoom oder Google Meet)
+- Neu: Formularfeld **Terminauswahl** für den Formulargenerator. Der Kalender steht im eigenen Formular, auf Wunsch mit
+  der Auswahl „Termin buchen“ oder „nur Anfrage“ davor; gebucht wird beim Absenden. Das Modul *Termin buchen* bleibt
+  unverändert
+- Neu: Tokens `##booking_answers_html##` und `##booking_message_html##` für gestaltete Mails (maskiert, mit
+  Zeilenumbrüchen)
+- Name und Telefon enthalten in den Mails keine spitzen Klammern mehr, damit niemand HTML einschleusen kann
 - *Absagen* hat in der Buchungsliste ein eigenes Icon statt des Papierkorbs
 
 ## 0.5.0 (2026-12-14)

@@ -57,3 +57,10 @@ $GLOBALS['TL_LANG']['MSC']['gb_waiting_text'] = 'As soon as the payment is confi
 $GLOBALS['TL_LANG']['MSC']['gb_waiting_reload'] = 'Reload page';
 $GLOBALS['TL_LANG']['MSC']['gb_paid'] = 'Paid: %s';
 $GLOBALS['TL_LANG']['MSC']['gb_manage_until_paid'] = 'You can reschedule the appointment until %s. To cancel, please contact us directly %s.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_skip'] = 'Send a request without an appointment';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_picked'] = 'Selected: %s';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint'] = 'The appointment is added to a Google Calendar. You will receive the confirmation with a calendar file by e-mail.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint_zoom'] = 'The meeting takes place via Zoom, the appointment is added to a Google Calendar. You will receive the link and a calendar file by e-mail.';
+$GLOBALS['TL_LANG']['MSC']['gb_slot_hint_meet'] = 'The meeting takes place via Google Meet, the appointment is added to a Google Calendar. You will receive the link and a calendar file by e-mail.';
+
+$GLOBALS['TL_LANG']['FFL']['gb_slot'] = ['Appointment picker', 'Calendar with free times; the appointment is booked when the form is submitted.'];

@@ -18,7 +18,7 @@ abstract class AbstractBookingNotificationType implements NotificationTypeInterf
 {
     public const TEXT_TOKENS = [
         'booking_id', 'booking_type', 'booking_date', 'booking_time', 'booking_weekday', 'booking_day', 'booking_from', 'booking_start', 'booking_end', 'booking_duration',
-        'booking_firstname', 'booking_lastname', 'booking_phone', 'booking_message', 'booking_answers', 'booking_selection', 'booking_location', 'booking_amount', 'timezone_note',
+        'booking_firstname', 'booking_lastname', 'booking_phone', 'booking_message', 'booking_message_html', 'booking_answers', 'booking_answers_html', 'booking_selection', 'booking_location', 'booking_amount', 'timezone_note',
         'meeting_url', 'zoom_url', 'zoom_password', 'manage_url', 'cancel_deadline', 'previous_date', 'previous_time',
         'organizer_name', 'calendar_title', 'backend_url',
     ];

@@ -1,0 +1,44 @@
+{# Formularfeld „Terminauswahl“: Auswahl mit oder ohne Termin, darunter der Kalender. Der Kalender klappt per CSS auf. #}
+{% extends '@Contao/form_row.html.twig' %}
+{% import '@Contao/component/_gb_picker.html.twig' as gb %}
+
+{% block field %}
+    {% add 'gratbooking_css' to head %}<link rel="stylesheet" href="{{ asset('css/gratbooking.css', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}">{% endadd %}
+    {% add 'gratbooking_js' to body %}<script src="{{ asset('js/gratbooking.js', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}" defer></script>{% endadd %}
+    {% set slot = this.slot %}
+    <div class="gb-slot" data-gb-submit="{{ 'MSC.gb_book'|trans([], 'contao_default') }}">
+        {% if slot.choice %}
+            <div class="gb-choice" role="radiogroup" aria-label="{{ this.label }}">
+                <label class="gb-choice__item" id="{{ slot.id }}">
+                    <input type="radio" name="{{ this.name }}_mode" value="book"{{ slot.booking ? ' checked' }}>
+                    <span class="gb-choice__title">{{ slot.book_label }}</span>
+                    {% if slot.book_text %}<span class="gb-choice__text">{{ slot.book_text }}</span>{% endif %}
+                </label>
+                <label class="gb-choice__item" id="{{ slot.id }}-ohne">
+                    <input type="radio" name="{{ this.name }}_mode" value="skip"{{ slot.booking ? '' : ' checked' }}>
+                    <span class="gb-choice__title">{{ slot.skip_label }}</span>
+                    {% if slot.skip_text %}<span class="gb-choice__text">{{ slot.skip_text }}</span>{% endif %}
+                </label>
+            </div>
+        {% endif %}
+        <div class="gb-slot__panel">
+            <div class="gb-slot__body">
+                {% if hasErrors.invoke() %}<p class="error" role="alert">{{ getErrorAsString.invoke() }}</p>{% endif %}
+                <div class="gb" id="{{ slot.anchor }}">
+                    {% if slot.picker %}
+                        <input type="hidden" name="{{ this.name }}" value="{{ slot.picker.selected }}">
+                        {{ gb.picker(slot.picker) }}
+                        {% if slot.picker.selected %}
+                            <p class="gb-slot__picked gb-form__title" role="status">{{ 'MSC.gb_slot_picked'|trans([slot.picker.selected_label.date ~ ', ' ~ slot.picker.selected_label.time], 'contao_default') }}</p>
+                        {% elseif not slot.picker.empty and slot.picker.day %}
+                            <p class="gb-hint">{{ 'MSC.gb_pick_time'|trans([], 'contao_default') }}</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="gb-empty">{{ 'MSC.gb_unavailable'|trans([], 'contao_default') }}</p>
+                    {% endif %}
+                </div>
+                <p class="gb-hint">{{ ('MSC.gb_slot_hint' ~ (slot.place ? '_' ~ slot.place))|trans([], 'contao_default') }}</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

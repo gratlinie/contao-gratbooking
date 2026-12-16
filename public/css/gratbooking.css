@@ -1,4 +1,4 @@
-:where(.gb) {
+:where(.gb, .gb-slot) {
   --gb-accent: var(--gf-color-primary, #a31f1d);
   --gb-on-accent: var(--gf-color-on-primary, #fff);
   --gb-border: color-mix(in srgb, currentColor 15%, transparent);
@@ -490,4 +490,105 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
+}
+
+:where(.gb-choice) {
+  display: grid;
+  gap: var(--gf-space-s, 1rem);
+}
+
+@container gb (width >= 32rem) {
+  :where(.gb-choice) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+form .gb-choice__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: var(--gb-choice-padding, 1.125rem 1.25rem);
+  border: 1px solid var(--gb-border);
+  border-radius: var(--gb-radius);
+  background: var(--gb-surface);
+  scroll-margin-block-start: 30svh;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+form .gb-choice__item:has(:checked) {
+  border-color: var(--gb-accent);
+  background: color-mix(in srgb, var(--gb-accent) 8%, var(--gb-surface));
+}
+
+form .gb-choice__item:has(:focus-visible) {
+  outline: 2px solid var(--gb-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  form .gb-choice__item:hover {
+    border-color: var(--gb-accent);
+  }
+}
+
+.gb-choice__item > input {
+  inline-size: 1.125em;
+  block-size: 1.125em;
+  margin: 0.2em 0 0;
+  accent-color: var(--gb-accent);
+  outline: none;
+}
+
+.gb-choice__title {
+  font-size: 1.0625rem;
+  font-weight: var(--gf-font-weight-bold, 700);
+}
+
+.gb-choice__text {
+  grid-column: 2;
+  color: var(--gb-muted);
+  font-size: 0.9375rem;
+  font-weight: var(--gf-font-weight-body, 400);
+}
+
+.gb-slot__panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.gb-slot__body {
+  min-block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+}
+
+.gb-choice + .gb-slot__panel > .gb-slot__body > :first-child {
+  margin-block-start: var(--gf-space-s, 1rem);
+}
+
+.gb-slot:has(input[value="skip"]:checked) > .gb-slot__panel {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gb-slot__panel {
+    transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s;
+  }
+}
+
+.gb-slot :is(.gb-hint, .gb-slot__picked) {
+  margin-block: 1rem 0;
+}
+
+.gb-slot .gb-slot__picked {
+  color: var(--gb-accent);
+  font-weight: var(--gf-font-weight-bold, 700);
+}
+
+.gb-slot__body > .gb-hint {
+  font-size: 0.875rem;
 }
