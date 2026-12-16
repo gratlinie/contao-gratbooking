@@ -222,7 +222,7 @@ class BookingController extends AbstractBookingController
         $template->set('questions', $this->questionView($questions, $answers));
         $template->set('errors', $errors);
         $template->set('notice', $notice);
-        $template->set('privacy', $this->privacyLabel($model));
+        $template->set('privacy', $this->privacyLabel($model, $type));
         $template->set('price', null !== $product ? $this->payment->grossPrice($product) : null);
         $template->set('consent', null !== $product ? $this->consentLabel($model) : null);
         $template->set('reserve_minutes', intdiv(BookingPayment::RESERVATION, 60) - 2);
@@ -467,11 +467,11 @@ class BookingController extends AbstractBookingController
         ]), $questions);
     }
 
-    private function privacyLabel(ModuleModel $model): string
+    private function privacyLabel(ModuleModel $model, array $type): string
     {
         $text = trim((string) $model->gbPrivacy);
 
-        return '' !== $text ? $text : $GLOBALS['TL_LANG']['MSC']['gb_privacy_default'];
+        return '' !== $text ? $text : $GLOBALS['TL_LANG']['MSC'][!empty($type['meet']) ? 'gb_privacy_default_meet' : 'gb_privacy_default'];
     }
 
     /**

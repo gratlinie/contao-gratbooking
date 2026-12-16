@@ -15,6 +15,7 @@ use Gratlinie\GratBookingBundle\Booking\BookingService;
 use Gratlinie\GratBookingBundle\Google\GoogleCalendar;
 use Gratlinie\GratBookingBundle\Notification\Notifier;
 use Gratlinie\GratBookingBundle\Zoom\Zoom;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Backend: Zugangsdaten beim Speichern prüfen (Google lesen, Zoom anmelden), Adresse des Dienstkontos anzeigen,
@@ -27,6 +28,7 @@ class BookingDcaListener
         private readonly GoogleCalendar $google,
         private readonly Zoom $zoom,
         private readonly BookingService $bookings,
+        private readonly UrlGeneratorInterface $router,
     ) {
     }
 
@@ -46,9 +48,63 @@ class BookingDcaListener
             return $this->db->fetchOne('SELECT googleCredentials FROM tl_gb_calendar WHERE id = ?', [$dc->id]) ?: null;
         }
 
+        // OAuth-Client: Das Konto steht erst nach dem Verbinden fest
+        if (GoogleCalendar::parseClient($value)) {
+            $this->db->update('tl_gb_calendar', ['googleAccount' => ''], ['id' => $dc->id]);
+
+            return $value;
+        }
+
         // Wirft eine verständliche Meldung, wenn der JSON-Schlüssel nicht passt
         $account = GoogleCalendar::parseCredentials($value);
         $this->db->update('tl_gb_calendar', ['googleAccount' => $account['client_email']], ['id' => $dc->id]);
+
+        return $value;
+    }
+
+    /**
+     * Knopf „Mit Google verbinden“ samt Weiterleitungs-URI, nur wenn ein OAuth-Client hinterlegt ist.
+     */
+    #[AsCallback(table: 'tl_gb_calendar', target: 'fields.googleConnect.input_field')]
+    public function connectButton(DataContainer $dc): string
+    {
+        $client = GoogleCalendar::parseClient($this->db->fetchOne('SELECT googleCredentials FROM tl_gb_calendar WHERE id = ?', [$dc->id]) ?: null);
+
+        if (null === $client) {
+            return '';
+        }
+
+        $lang = $GLOBALS['TL_LANG']['tl_gb_calendar'];
+
+        return \sprintf(
+            '<div class="widget clr"><h3>%s</h3><p><a class="tl_submit" href="%s" data-turbo="false">%s</a></p><p class="tl_help tl_tip">%s<br><code>%s</code></p></div>',
+            $lang['googleConnect'][0],
+            StringUtil::specialchars($this->router->generate('gratbooking_google', ['id' => $dc->id])),
+            $lang['' === $client['refresh_token'] ? 'connect' : 'reconnect'],
+            $lang['googleConnect'][1],
+            StringUtil::specialchars($this->router->generate('gratbooking_google', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+        );
+    }
+
+    /**
+     * Google Meet braucht ein verbundenes Google-Konto und schließt Zoom aus.
+     */
+    #[AsCallback(table: 'tl_gb_type', target: 'fields.meet.save')]
+    public function saveMeet(mixed $value, DataContainer $dc): mixed
+    {
+        if (!$value) {
+            return $value;
+        }
+
+        if (\Contao\Input::post('zoom')) {
+            throw new \RuntimeException($GLOBALS['TL_LANG']['tl_gb_type']['meetOrZoom']);
+        }
+
+        $client = GoogleCalendar::parseClient($this->db->fetchOne('SELECT c.googleCredentials FROM tl_gb_calendar c JOIN tl_gb_type t ON t.pid = c.id WHERE t.id = ?', [$dc->id]) ?: null);
+
+        if (empty($client['refresh_token'])) {
+            throw new \RuntimeException($GLOBALS['TL_LANG']['tl_gb_type']['meetNeedsAccount']);
+        }
 
         return $value;
     }
@@ -59,6 +115,14 @@ class BookingDcaListener
         $calendar = $this->db->fetchAssociative('SELECT * FROM tl_gb_calendar WHERE id = ?', [$dc->id]);
 
         if (!$calendar || !$calendar['googleCredentials']) {
+            return;
+        }
+
+        $client = GoogleCalendar::parseClient($calendar['googleCredentials']);
+
+        if ($client && '' === $client['refresh_token']) {
+            Message::addInfo($GLOBALS['TL_LANG']['tl_gb_calendar']['connectMissing']);
+
             return;
         }
 
@@ -73,7 +137,7 @@ class BookingDcaListener
 
         try {
             $this->google->busy($calendar['googleCredentials'], array_values(array_unique([$calendar['googleCalendarId'], ...$ids])), time(), time() + 86400);
-            Message::addConfirmation(\sprintf($GLOBALS['TL_LANG']['tl_gb_calendar']['googleOk'], $calendar['googleAccount']));
+            Message::addConfirmation(\sprintf($GLOBALS['TL_LANG']['tl_gb_calendar'][$client ? 'googleOkAccount' : 'googleOk'], $calendar['googleAccount']));
         } catch (ApiException $exception) {
             Message::addError($exception->getMessage());
         }
@@ -145,7 +209,7 @@ class BookingDcaListener
     {
         $days = array_filter(array_map(static fn (string $d): string => $row['hours'.$d] ? $d : '', Availability::DAYS));
 
-        return \sprintf('<strong>%s</strong> <span style="color:#999">– %d min%s · %s</span>', StringUtil::specialchars($row['title']), $row['duration'], $row['zoom'] ? ' · Zoom' : '', implode(' ', $days) ?: '–');
+        return \sprintf('<strong>%s</strong> <span style="color:#999">– %d min%s · %s</span>', StringUtil::specialchars($row['title']), $row['duration'], $row['meet'] ?? false ? ' · Google Meet' : ($row['zoom'] ? ' · Zoom' : ''), implode(' ', $days) ?: '–');
     }
 
     #[AsCallback(table: 'tl_module', target: 'fields.gbTypes.options')]

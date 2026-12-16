@@ -6,7 +6,7 @@ use Contao\DataContainer;
 use Contao\DC_Table;
 
 /*
- * Kalender: Verbindung zu Google (Dienstkonto) und Zoom (Server-to-Server-App), Fristen und die Seite zum
+ * Kalender: Verbindung zu Google (Dienstkonto oder verbundenes Konto) und Zoom (Server-to-Server-App), Fristen und die Seite zum
  * Verwalten einer Buchung. Die Terminarten hängen als Kinder daran. Ohne Versionierung, weil die Zugangsdaten
  * sonst in tl_version landen.
  */
@@ -51,7 +51,7 @@ $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},title,timezone,tzNote;{google_legend},googleCredentials,googleAccount,googleCalendarId,googleBusyCalendars;{zoom_legend},zoomAccountId,zoomClientId,zoomClientSecret;{organizer_legend},organizerName,organizerEmail;{rules_legend},cancelHours,reminderHours,managePage;{publish_legend},published',
+        'default' => '{title_legend},title,timezone,tzNote;{google_legend},googleCredentials,googleConnect,googleAccount,googleCalendarId,googleBusyCalendars;{zoom_legend},zoomAccountId,zoomClientId,zoomClientSecret;{organizer_legend},organizerName,organizerEmail;{rules_legend},cancelHours,reminderHours,managePage;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -81,6 +81,8 @@ $GLOBALS['TL_DCA']['tl_gb_calendar'] = [
             'inputType' => 'textarea',
             'eval' => ['decodeEntities' => true, 'preserveTags' => true, 'doNotShow' => true, 'doNotCopy' => true, 'class' => 'monospace', 'rows' => 4, 'tl_class' => 'clr'],
             'sql' => 'text NULL',
+        ],
+        'googleConnect' => [
         ],
         'googleAccount' => [
             'inputType' => 'text',

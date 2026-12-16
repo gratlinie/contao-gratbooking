@@ -33,7 +33,7 @@
                     <li class="gb-type">
                         <a class="gb-type__link" href="{{ t.url }}" rel="nofollow">
                             <span class="gb-type__title">{{ t.title }}</span>
-                            <span class="gb-type__meta gb-meta"><span>{{ 'MSC.gb_minutes'|trans([t.duration], 'contao_default') }}</span>{% if t.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>Zoom</span>{% endif %}</span>
+                            <span class="gb-type__meta gb-meta"><span>{{ 'MSC.gb_minutes'|trans([t.duration], 'contao_default') }}</span>{% if t.meet|default or t.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>{{ t.meet|default ? 'Google Meet' : 'Zoom' }}</span>{% endif %}</span>
                             {% if t.description %}<span class="gb-type__text">{{ t.description|nl2br }}</span>{% endif %}
                         </a>
                     </li>
@@ -41,7 +41,7 @@
             </ul>
         {% else %}
             <div class="gb-head">
-                <p class="gb-head__type gb-meta"><strong>{{ gb_type.title }}</strong><span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_minutes'|trans([gb_type.duration], 'contao_default') }}</span>{% if gb_type.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>Zoom</span>{% endif %}{% if price %}<span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_price'|trans([price], 'contao_default') }}</span>{% endif %}</p>
+                <p class="gb-head__type gb-meta"><strong>{{ gb_type.title }}</strong><span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_minutes'|trans([gb_type.duration], 'contao_default') }}</span>{% if gb_type.meet|default or gb_type.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>{{ gb_type.meet|default ? 'Google Meet' : 'Zoom' }}</span>{% endif %}{% if price %}<span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_price'|trans([price], 'contao_default') }}</span>{% endif %}</p>
                 {% if change_url %}<a class="gb-link" href="{{ change_url }}" rel="nofollow">{{ 'MSC.gb_change_type'|trans([], 'contao_default') }}</a>{% endif %}
             </div>
             {% if notice == 'aborted' %}<p class="gb-notice" role="status">{{ 'MSC.gb_aborted_notice'|trans([], 'contao_default') }}</p>{% endif %}

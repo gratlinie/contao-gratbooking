@@ -39,7 +39,7 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
             'edit',
             'cancel' => [
                 'route' => 'gratbooking_cancel',
-                'icon' => 'delete.svg',
+                'icon' => 'bundles/gratliniegratbooking/icons/cancel.svg',
                 'primary' => true,
                 'prefetch' => false,
                 'attributes' => 'onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['tl_gb_booking']['cancelConfirm'] ?? 'Termin absagen?') . '\'))return false"',
@@ -49,7 +49,7 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message,answers,selection;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
+        'default' => '{booking_legend},type,start,end,status;{contact_legend},firstname,lastname,email,phone,message,answers,selection;{meeting_legend},zoomJoinUrl,zoomPassword,zoomMeetingId,meetUrl,googleEventId;{log_legend:hide},createdAt,privacyAt,reminderSentAt,cancelledAt,token',
     ],
     'fields' => [
         'id' => [
@@ -143,6 +143,11 @@ $GLOBALS['TL_DCA']['tl_gb_booking'] = [
             'inputType' => 'text',
             'eval' => ['readonly' => true, 'tl_class' => 'w50'],
             'sql' => "varchar(64) NOT NULL default ''",
+        ],
+        'meetUrl' => [
+            'inputType' => 'text',
+            'eval' => ['readonly' => true, 'tl_class' => 'w50'],
+            'sql' => "varchar(255) NOT NULL default ''",
         ],
         'googleEventId' => [
             'inputType' => 'text',

@@ -40,7 +40,7 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxDays,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu;{meeting_legend},zoom,location;{publish_legend},published',
+        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxDays,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu;{meeting_legend},zoom,meet,location;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -153,9 +153,14 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
             'eval' => ['tl_class' => 'w50 m12'],
             'sql' => ['type' => 'boolean', 'default' => true],
         ],
+        'meet' => [
+            'inputType' => 'checkbox',
+            'eval' => ['tl_class' => 'w50 m12'],
+            'sql' => ['type' => 'boolean', 'default' => false],
+        ],
         'location' => [
             'inputType' => 'text',
-            'eval' => ['maxlength' => 255, 'tl_class' => 'w50'],
+            'eval' => ['maxlength' => 255, 'tl_class' => 'w50 clr'],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
         'published' => [

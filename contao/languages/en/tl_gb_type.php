@@ -23,7 +23,10 @@ foreach (['Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thu
     $L['hours'.$key] = [$day, 'Time windows like “09:00-12:00, 14:00-18:00”; empty = not bookable.'];
 }
 $L['zoom'] = ['Create a Zoom meeting', 'Create a meeting for every booking; the link is in confirmation, reminder and calendar.'];
-$L['location'] = ['Location without Zoom', 'E.g. “Phone” or an address.'];
+$L['meet'] = ['Create a Google Meet', 'Create a Meet link for every booking; it is in confirmation, reminder and calendar. Needs a connected Google account in the calendar.'];
+$L['meetOrZoom'] = 'Please choose either Zoom or Google Meet.';
+$L['meetNeedsAccount'] = 'Google Meet needs a connected Google account: enter the OAuth client in the calendar and click “Connect with Google”.';
+$L['location'] = ['Location without video link', 'E.g. “Phone” or an address.'];
 $L['payment_legend'] = 'Payment';
 $L['shopProduct'] = ['Price (GratShop product)', 'Product of the type “direct purchase”; empty = free. The appointment is booked once paid and reserved for 30 minutes until then. Paid appointments can only be rescheduled online.'];
 $L['free'] = '– free –';

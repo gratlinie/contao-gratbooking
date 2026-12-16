@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 (in Arbeit)
+
+`contao:migrate` ausführen (neue Felder an Terminart und Buchung, Standard aus).
+
+- Neu: **Google Meet** als Alternative zu Zoom. Terminart → Ort → *Google Meet anlegen* erzeugt bei jeder Buchung einen
+  eigenen Meet-Link im Google-Eintrag; er steht in Bestätigung, Erinnerung, Kalenderdatei und auf der
+  Verwalten-Seite. Zoom und Orte ohne Videolink bleiben unverändert
+- Neu: Kalender lässt sich mit einem **Google-Konto** verbinden (OAuth-Client statt Dienstkonto, Knopf *Mit Google
+  verbinden*). Für Google Meet nötig, Freigaben entfallen. Kalender mit Dienstkonto laufen weiter wie bisher
+- Neu: Token `##meeting_url##` (Link zum Meeting, egal ob Zoom oder Google Meet)
+- *Absagen* hat in der Buchungsliste ein eigenes Icon statt des Papierkorbs
+
 ## 0.5.0 (2026-12-14)
 
 `contao:migrate` ausführen (neues Feld an der Terminart).

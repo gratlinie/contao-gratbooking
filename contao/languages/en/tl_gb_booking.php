@@ -27,6 +27,7 @@ $L['selection'] = ['Selection', 'Short form of the answers, e.g. “Relationship
 $L['zoomJoinUrl'] = ['Zoom link', ''];
 $L['zoomPassword'] = ['Zoom passcode', ''];
 $L['zoomMeetingId'] = ['Zoom meeting ID', ''];
+$L['meetUrl'] = ['Google Meet link', ''];
 $L['googleEventId'] = ['Google event ID', ''];
 $L['createdAt'] = ['Booked on', ''];
 $L['privacyAt'] = ['Privacy consent', ''];

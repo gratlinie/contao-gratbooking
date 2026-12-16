@@ -119,7 +119,7 @@ class BookingService
             $booking = $this->provision([...$booking, 'status' => 'confirmed', 'shopOrder' => $order, 'amount' => $amount, 'cancelledAt' => 0], $type, $calendar);
 
             try {
-                $this->db->update('tl_gb_booking', array_intersect_key($booking, array_flip(['status', 'shopOrder', 'amount', 'cancelledAt', 'zoomJoinUrl', 'zoomPassword', 'zoomMeetingId', 'googleEventId'])) + ['tstamp' => time()], ['id' => $booking['id']]);
+                $this->db->update('tl_gb_booking', array_intersect_key($booking, array_flip(['status', 'shopOrder', 'amount', 'cancelledAt', 'zoomJoinUrl', 'zoomPassword', 'zoomMeetingId', 'googleEventId', 'meetUrl'])) + ['tstamp' => time()], ['id' => $booking['id']]);
             } catch (\Throwable $exception) {
                 $this->rollback($calendar, $booking);
 
@@ -247,12 +247,14 @@ class BookingService
     }
 
     /**
-     * Legt Zoom-Meeting (falls gewünscht) und Google-Eintrag an; scheitert ein Schritt, wird der vorige zurückgenommen.
+     * Legt Zoom-Meeting (falls gewünscht) und Google-Eintrag (auf Wunsch mit Google Meet) an; scheitert ein Schritt, wird der vorige zurückgenommen.
      */
     private function provision(array $booking, array $type, array $calendar): array
     {
         try {
-            if ($type['zoom']) {
+            $meet = !empty($type['meet']);
+
+            if ($type['zoom'] && !$meet) {
                 $meeting = $this->zoom->create($calendar, $type['title'].': '.$booking['firstname'].' '.$booking['lastname'], (int) $booking['start'], (int) $type['duration'], $calendar['timezone']);
                 $booking['zoomMeetingId'] = $meeting['id'];
                 $booking['zoomJoinUrl'] = $meeting['join_url'];
@@ -260,6 +262,10 @@ class BookingService
             }
 
             $booking['googleEventId'] = $this->google->insertEvent($calendar['googleCredentials'], $calendar['googleCalendarId'], $this->event($booking, $type, $calendar));
+
+            if ($meet) {
+                $booking['meetUrl'] = $this->google->addMeet($calendar['googleCredentials'], $calendar['googleCalendarId'], $booking['googleEventId']);
+            }
         } catch (\Throwable $exception) {
             $this->rollback($calendar, $booking);
 

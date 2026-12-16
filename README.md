@@ -2,7 +2,7 @@
 
 # GratBooking
 
-**Termine aus dem Google Kalender buchen – mit automatisch erzeugtem Zoom-Meeting.** Für Contao 5.7, PHP ≥ 8.3.
+**Termine aus dem Google Kalender buchen – mit automatisch erzeugtem Zoom-Meeting oder Google Meet.** Für Contao 5.7, PHP ≥ 8.3.
 
 Deine Kunden sehen auf der Website nur die Zeiten, die in deinem Google Kalender frei sind, und buchen direkt. Bei
 jeder Buchung legt GratBooking ein Zoom-Meeting an, trägt den Termin samt Zoom-Link in deinen Google Kalender ein und
@@ -63,6 +63,25 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
    blockieren sollen, mit mindestens **„Nur Verfügbarkeit (frei/belegt)“** freigeben.
 4. **Kalender-ID** eintragen (meist die Gmail-Adresse; sonst *Kalender integrieren → Kalender-ID*), speichern. Die
    Meldung „Google Kalender lesbar“ bestätigt die Freigabe.
+
+### Google-Konto verbinden (für Google Meet)
+
+Ein Dienstkonto ohne Google Workspace kann keine Meet-Links anlegen. Dafür verbindet man das eigene Google-Konto:
+
+1. In der [Google Cloud Console](https://console.cloud.google.com/) am besten ein **eigenes Projekt** anlegen und die
+   **Google Calendar API** aktivieren.
+2. *Google Auth Platform* einrichten. Nutzt nur das eigene Konto die App, genügt der persönliche Modus; sonst Zielgruppe
+   *Extern* und Veröffentlichungsstatus **In Produktion**. Im Status *Test* läuft die Verbindung nach 7 Tagen ab.
+3. *Clients → Client erstellen → Webanwendung*. Als **autorisierte Weiterleitungs-URI**
+   `https://<domain>/contao/gratbooking/google` eintragen (steht nach Schritt 4 auch im Kalender). Google verlangt https
+   und eine öffentliche Domain; lokal geht nur `http://localhost:<port>/contao/gratbooking/google`.
+4. JSON-Datei des Clients herunterladen, Inhalt im Kalender unter **Google-Schlüssel** einfügen, speichern und auf
+   **Mit Google verbinden** klicken. Alle Berechtigungen anhaken. Kalender-ID und Konto trägt GratBooking ein.
+5. An der Terminart *Zoom-Meeting anlegen* aus- und **Google Meet anlegen** einschalten.
+
+GratBooking bekommt nur Zugriff auf Termine in eigenen Kalendern und auf frei/belegt. Trennen: im Google-Konto unter
+*Sicherheit → Drittanbieter-Zugriff*. Läuft die Verbindung ab oder wird sie getrennt, meldet das Buchungsmodul, dass die
+Buchung nicht erreichbar ist; der Grund steht im System-Log.
 
 Ein Dienstkonto ohne Google Workspace verschickt keine Google-Einladungen an Gäste – nicht nötig, die Bestätigung mit
 Kalenderdatei kommt aus dem Notification Center.

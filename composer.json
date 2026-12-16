@@ -1,6 +1,6 @@
 {
     "name": "gratlinie/contao-gratbooking",
-    "description": "GratBooking – Termine aus dem Google Kalender buchen, mit automatisch erzeugtem Zoom-Meeting: Bestätigung mit Kalenderdatei, Erinnerung, Absagen und Umbuchen per Link",
+    "description": "GratBooking – Termine aus dem Google Kalender buchen, mit automatisch erzeugtem Zoom-Meeting oder Google Meet: Bestätigung mit Kalenderdatei, Erinnerung, Absagen und Umbuchen per Link",
     "keywords": [
         "contao",
         "google-calendar",

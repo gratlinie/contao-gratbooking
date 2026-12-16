@@ -12,7 +12,9 @@ class Ics
 {
     public static function create(array $booking, array $type, array $calendar, string $host, bool $cancelled = false): string
     {
-        $description = trim(($type['description'] ?? '')."\n\n".($booking['zoomJoinUrl'] ? 'Zoom: '.$booking['zoomJoinUrl'].($booking['zoomPassword'] ? "\nKenncode: ".$booking['zoomPassword'] : '') : ''));
+        $meet = (string) ($booking['meetUrl'] ?? '');
+        $url = $booking['zoomJoinUrl'] ?: $meet;
+        $description = trim(($type['description'] ?? '')."\n\n".($meet ? 'Google Meet: '.$meet : '').($booking['zoomJoinUrl'] ? 'Zoom: '.$booking['zoomJoinUrl'].($booking['zoomPassword'] ? "\nKenncode: ".$booking['zoomPassword'] : '') : ''));
         $organizer = $calendar['organizerEmail'] ? 'ORGANIZER;CN='.self::escape($calendar['organizerName'] ?: $calendar['title']).':mailto:'.$calendar['organizerEmail'] : null;
 
         $lines = array_filter([
@@ -29,8 +31,8 @@ class Ics
             'DTEND:'.gmdate('Ymd\THis\Z', (int) $booking['end']),
             'SUMMARY:'.self::escape($type['title'].' – '.($calendar['organizerName'] ?: $calendar['title'])),
             '' !== $description ? 'DESCRIPTION:'.self::escape($description) : null,
-            ($booking['zoomJoinUrl'] ?: $type['location']) ? 'LOCATION:'.self::escape($booking['zoomJoinUrl'] ?: $type['location']) : null,
-            $booking['zoomJoinUrl'] ? 'URL:'.$booking['zoomJoinUrl'] : null,
+            ($url ?: $type['location']) ? 'LOCATION:'.self::escape($url ?: $type['location']) : null,
+            $url ? 'URL:'.$url : null,
             $organizer,
             'STATUS:'.($cancelled ? 'CANCELLED' : 'CONFIRMED'),
             'END:VEVENT',
