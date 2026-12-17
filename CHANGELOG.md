@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.6.0 (in Arbeit)
+## 0.6.0 (2026-12-17)
 
-`contao:migrate` ausführen (neue Felder an Terminart, Buchung und Formularfeld, Standard aus).
+`contao:migrate` ausführen (neue Felder an Terminart, Buchung, Formularfeld, Modul und Inhaltselement, Standard aus).
 
 - Neu: **Google Meet** als Alternative zu Zoom. Terminart → Ort → *Google Meet anlegen* erzeugt bei jeder Buchung einen
   eigenen Meet-Link im Google-Eintrag; er steht in Bestätigung, Erinnerung, Kalenderdatei und auf der
@@ -19,6 +19,11 @@
   Zeilenumbrüchen)
 - Name und Telefon enthalten in den Mails keine spitzen Klammern mehr, damit niemand HTML einschleusen kann
 - *Absagen* hat in der Buchungsliste ein eigenes Icon statt des Papierkorbs
+- Neu: **Termin buchen als Inhaltselement** mit denselben Einstellungen wie das Modul. Eine Buchungsseite lässt sich so
+  samt Bestätigungsseite kopieren, im Element nur Terminart und Bestätigungsseite neu wählen
+- Neu: Option **Ohne Feld „Telefon“** (Modul und Element); die E-Mail-Adresse steht dann in voller Breite
+- Mit eigener Bestätigungsseite hängt nach dem Buchen keine Sprungmarke (`#gb-…`) mehr an der Adresse; die Seite
+  lädt oben
 
 ## 0.5.0 (2026-12-14)
 

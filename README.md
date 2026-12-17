@@ -33,10 +33,15 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
   (`/termin?paket=kompakt&thema=beziehung`, mehrere Werte mit Komma), sonst die als Standard markierten Antworten; die
   Parameter bleiben beim Blättern im Kalender erhalten. Die Antworten stehen an der Buchung, im Google-Eintrag und im
   Token `##booking_answers##`.
-- **Vorauswahl** (Modul): nächsten freien Termin vorauswählen, Feld „Nachricht“ weglassen. Am Kalender ein Hinweis zur
+- **Termin buchen als Inhaltselement**: dieselben Einstellungen wie das Modul, aber direkt im Artikel. So lässt sich eine
+  Buchungsseite samt Bestätigungsseite kopieren (z. B. Seiten nur per Link für einzelne Terminarten); im kopierten
+  Element nur Terminart und *Seite nach dem Buchen* neu wählen.
+- **Vorauswahl** (Modul/Element): nächsten freien Termin vorauswählen, Feld „Nachricht“ oder „Telefon“ weglassen (ohne
+  Telefon steht die E-Mail-Adresse in voller Breite). Am Kalender ein Hinweis zur
   Zeitzone („deutsche Zeit“), der hinter Datum und Uhrzeit steht.
 - **Bestätigungsseite** (Modul, Feld *Seite nach dem Buchen*): Nach dem Buchen geht es auf diese Seite
-  (`?gebucht=<token>`); dort ein Modul *Termin buchen* einbinden, das die Bestätigung zeigt. Ohne gültige Buchung gibt
+  (`?gebucht=<token>`, ohne Sprungmarke); dort *Termin buchen* (Modul oder Element mit derselben *Seite nach dem
+  Buchen*) einbinden, das die Bestätigung zeigt. Ohne gültige Buchung gibt
   das Modul auf seiner Bestätigungsseite nichts aus. Ohne Seite bleibt die Bestätigung an derselben Stelle. Die Bestätigung
   hat einen Button „Termin in Kalender eintragen“ (Kalenderdatei über `/_gratbooking/ics/<token>`).
 - **Verwalten** (Modul *Buchung verwalten*, Link aus der Mail): verschieben (Zoom und Google werden angepasst) oder

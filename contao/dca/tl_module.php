@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$GLOBALS['TL_DCA']['tl_module']['palettes']['gb_booking'] = '{title_legend},name,headline,type;{gb_legend},gbCalendar,gbTypes,gbPrivacy,gbJumpTo,gbPreselect,gbNoMessage;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['gb_booking'] = '{title_legend},name,headline,type;{gb_legend},gbCalendar,gbTypes,gbPrivacy,gbJumpTo,gbPreselect,gbNoMessage,gbNoPhone;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
 
 if (class_exists(\Gratlinie\GratShopBundle\GratlinieGratShopBundle::class)) {
     $GLOBALS['TL_DCA']['tl_module']['palettes']['gb_booking'] = str_replace(';{template_legend', ';{gb_payment_legend:hide},gbConsent,gbWithdrawalPage;{template_legend', $GLOBALS['TL_DCA']['tl_module']['palettes']['gb_booking']);
@@ -46,6 +46,11 @@ $GLOBALS['TL_DCA']['tl_module']['fields'] += [
         'sql' => ['type' => 'boolean', 'default' => false],
     ],
     'gbNoMessage' => [
+        'inputType' => 'checkbox',
+        'eval' => ['tl_class' => 'w50'],
+        'sql' => ['type' => 'boolean', 'default' => false],
+    ],
+    'gbNoPhone' => [
         'inputType' => 'checkbox',
         'eval' => ['tl_class' => 'w50'],
         'sql' => ['type' => 'boolean', 'default' => false],

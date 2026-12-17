@@ -8,6 +8,7 @@ use Contao\CoreBundle\DependencyInjection\Attribute\AsFrontendModule;
 use Contao\CoreBundle\Exception\RedirectResponseException;
 use Contao\CoreBundle\Routing\ResponseContext\HtmlHeadBag\HtmlHeadBag;
 use Contao\CoreBundle\Twig\FragmentTemplate;
+use Contao\Model;
 use Contao\ModuleModel;
 use Contao\PageModel;
 use Contao\StringUtil;
@@ -52,8 +53,16 @@ class BookingController extends AbstractBookingController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
+        return $this->renderBooking($template, $model, $request, (string) $model->id);
+    }
+
+    /**
+     * Gemeinsam für das Modul und das Inhaltselement „Termin buchen“ ($key unterscheidet Anker und Formular-ID).
+     */
+    public function renderBooking(FragmentTemplate $template, Model $model, Request $request, string $key): Response
+    {
         $calendar = $this->calendar((int) $model->gbCalendar);
-        $anchor = 'gb-'.$model->id;
+        $anchor = 'gb-'.$key;
         $template->set('anchor', $anchor);
 
         // Kalenderansichten (?monat=, ?tag=, ?zeit= …) nicht indexieren, nur die Seite selbst
@@ -154,7 +163,7 @@ class BookingController extends AbstractBookingController
         $keep = \count($types) > 1 ? ['termin' => $type['alias'] ?: (string) $type['id']] : [];
         $product = $this->payment?->product($type);
         $errors = [];
-        $formId = 'gb_booking_'.$model->id;
+        $formId = 'gb_booking_'.$key;
         $questions = $this->questions((int) $calendar['id']);
         $answers = $this->preselect($questions, $request);
 
@@ -166,8 +175,8 @@ class BookingController extends AbstractBookingController
         }
 
         if ($request->isMethod('POST') && $formId === $request->request->get('FORM_SUBMIT')) {
-            foreach ($values as $key => $_) {
-                $values[$key] = trim(StringUtil::decodeEntities((string) $request->request->get($key)));
+            foreach ($values as $field => $_) {
+                $values[$field] = trim(StringUtil::decodeEntities((string) $request->request->get($field)));
             }
 
             $start = (int) $request->request->get('zeit');
@@ -216,6 +225,9 @@ class BookingController extends AbstractBookingController
         $template->set('step', 'pick');
         $template->set('preselect', (bool) $model->gbPreselect);
         $template->set('no_message', (bool) $model->gbNoMessage);
+        $template->set('no_phone', (bool) $model->gbNoPhone);
+        // Mit eigener Bestätigungsseite ohne Sprungmarke absenden – der Browser hängt sie sonst an die Weiterleitung an
+        $template->set('form_action', $model->gbJumpTo ? $request->getRequestUri() : '#'.$anchor);
         $template->set('picker', $picker);
         $template->set('form_id', $formId);
         $template->set('values', $values);
@@ -467,7 +479,7 @@ class BookingController extends AbstractBookingController
         ]), $questions);
     }
 
-    private function privacyLabel(ModuleModel $model, array $type): string
+    private function privacyLabel(Model $model, array $type): string
     {
         $text = trim((string) $model->gbPrivacy);
 
@@ -478,7 +490,7 @@ class BookingController extends AbstractBookingController
      * Zustimmung zum Beginn vor Ablauf der Widerrufsfrist (Dienstleistung, § 356 Abs. 4 BGB), mit Link zur
      * Widerrufsbelehrung, wenn eine Seite gewählt ist.
      */
-    private function consentLabel(ModuleModel $model): string
+    private function consentLabel(Model $model): string
     {
         $text = trim((string) $model->gbConsent) ?: $GLOBALS['TL_LANG']['MSC']['gb_consent_default'];
 

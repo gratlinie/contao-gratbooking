@@ -1,0 +1,117 @@
+{# Termin buchen: Inhalt des Moduls und des Inhaltselements. #}
+{% import '@Contao/component/_gb_picker.html.twig' as gb %}
+
+{% add 'gratbooking_css' to head %}<link rel="stylesheet" href="{{ asset('css/gratbooking.css', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}">{% endadd %}
+{% add 'gratbooking_js' to body %}<script src="{{ asset('js/gratbooking.js', 'gratlinie_grat_booking') }}?v={{ constant('Gratlinie\\GratBookingBundle\\GratlinieGratBookingBundle::ASSET_VERSION') }}" defer></script>{% endadd %}
+<div class="gb" id="{{ anchor }}">
+    {% if step == 'done' %}
+        {{ include('@Contao/component/_gb_done.html.twig') }}
+    {% elseif step == 'waiting' %}
+        <div class="gb-done" role="status">
+            <h2 class="gb-done__title">{{ 'MSC.gb_waiting_title'|trans([], 'contao_default') }}</h2>
+            <p class="gb-done__when"><strong>{{ booking_type.title }}</strong><br>{{ when.date }}, {{ when.time }}</p>
+            <p>{{ 'MSC.gb_waiting_text'|trans([booking.email], 'contao_default') }}</p>
+            <p><a class="gb-link" href="{{ reload_url }}">{{ 'MSC.gb_waiting_reload'|trans([], 'contao_default') }}</a></p>
+        </div>
+    {% elseif step == 'unavailable' %}
+        <p class="gb-empty">{{ 'MSC.gb_unavailable'|trans([], 'contao_default') }}</p>
+    {% elseif step == 'types' %}
+        <ul class="gb-types" role="list">
+            {% for t in gb_types %}
+                <li class="gb-type">
+                    <a class="gb-type__link" href="{{ t.url }}" rel="nofollow">
+                        <span class="gb-type__title">{{ t.title }}</span>
+                        <span class="gb-type__meta gb-meta"><span>{{ 'MSC.gb_minutes'|trans([t.duration], 'contao_default') }}</span>{% if t.meet|default or t.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>{{ t.meet|default ? 'Google Meet' : 'Zoom' }}</span>{% endif %}</span>
+                        {% if t.description %}<span class="gb-type__text">{{ t.description|nl2br }}</span>{% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="gb-head">
+            <p class="gb-head__type gb-meta"><strong>{{ gb_type.title }}</strong><span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_minutes'|trans([gb_type.duration], 'contao_default') }}</span>{% if gb_type.meet|default or gb_type.zoom %}<span class="gb-sep" aria-hidden="true"></span><span>{{ gb_type.meet|default ? 'Google Meet' : 'Zoom' }}</span>{% endif %}{% if price %}<span class="gb-sep" aria-hidden="true"></span><span>{{ 'MSC.gb_price'|trans([price], 'contao_default') }}</span>{% endif %}</p>
+            {% if change_url %}<a class="gb-link" href="{{ change_url }}" rel="nofollow">{{ 'MSC.gb_change_type'|trans([], 'contao_default') }}</a>{% endif %}
+        </div>
+        {% if notice == 'aborted' %}<p class="gb-notice" role="status">{{ 'MSC.gb_aborted_notice'|trans([], 'contao_default') }}</p>{% endif %}
+        {% if errors.zeit|default %}<p class="gb-error" role="alert">{{ errors.zeit }}</p>{% endif %}
+        {% if picker.selected %}
+            {# Zusatzfragen stehen in der rechten Spalte unter den Uhrzeiten; das Formular umschließt dazu die Terminauswahl. #}
+            {% set questions_html %}
+                {% for q in questions|default([]) %}
+                    {% set error = errors[q.field]|default %}
+                    {% if q.type == 'select' %}
+                        <div class="widget widget-select gb-question{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                            <label for="gb-{{ q.field }}"{% if q.mandatory %} class="mandatory"{% endif %}>{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</label>
+                            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                            <select name="{{ q.field }}" id="gb-{{ q.field }}" class="select"{{ q.mandatory ? ' required' }}>
+                                {% if q.mandatory and not (q.options|filter(o => o.selected)|length) %}<option value="">–</option>{% endif %}
+                                {% for o in q.options %}<option value="{{ o.value }}"{{ o.selected ? ' selected' }}>{{ o.label }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    {% elseif q.type == 'chips' or q.type == 'choice' %}
+                        {% set single = q.type == 'choice' %}
+                        <fieldset class="widget widget-{{ single ? 'radio' : 'checkbox' }} gb-question gb-chips{{ single ? ' gb-chips--choice' }}{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                            <legend{% if q.mandatory %} class="mandatory"{% endif %}>{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</legend>
+                            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                            <div class="gb-chips__list">
+                                {% for o in q.options %}
+                                    {% if single %}
+                                        <label class="gb-chip"><input type="radio" name="{{ q.field }}" value="{{ o.value }}"{{ o.selected ? ' checked data-gb-was="1"' }}><span>{{ o.label }}</span></label>
+                                    {% else %}
+                                        <label class="gb-chip"><input type="checkbox" name="{{ q.field }}[]" value="{{ o.value }}"{{ o.selected ? ' checked' }}><span>{{ o.label }}</span></label>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                    {% else %}
+                        <div class="widget widget-checkbox gb-question{{ q.mandatory ? ' mandatory' }}{{ error ? ' error' }}">
+                            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+                            <fieldset class="checkbox_container{{ q.mandatory ? ' mandatory' }}">
+                                <span><input type="checkbox" name="{{ q.field }}" id="gb-{{ q.field }}" class="checkbox" value="1"{{ q.checked ? ' checked' }}{{ q.mandatory ? ' required' }}> <label for="gb-{{ q.field }}">{{ q.title }}{% if q.mandatory %}<span class="mandatory">*</span>{% endif %}</label></span>
+                            </fieldset>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endset %}
+            <form class="gb-form" method="post" action="{{ form_action|default('#' ~ anchor) }}" novalidate data-gb-required="{{ 'MSC.gb_required'|trans([], 'contao_default') }}" data-gb-email="{{ 'MSC.gb_email'|trans([], 'contao_default') }}" data-gb-privacy="{{ 'MSC.gb_privacy_required'|trans([], 'contao_default') }}" data-gb-consent="{{ 'MSC.gb_consent_required'|trans([], 'contao_default') }}">
+                <input type="hidden" name="FORM_SUBMIT" value="{{ form_id }}">
+                <input type="hidden" name="REQUEST_TOKEN" value="{{ request_token }}">
+                <input type="hidden" name="zeit" value="{{ picker.selected }}">
+                {{ gb.picker(picker, questions_html) }}
+                <h3 class="gb-form__title{{ preselect|default ? ' gb-sr' }}">{{ picker.selected_label.date }}, {{ picker.selected_label.time }}</h3>
+                {% if errors.form|default %}<p class="gb-error" role="alert">{{ errors.form }}</p>{% endif %}
+                <div class="gb-form__grid">
+                    {{ gb.field('firstname', 'MSC.gb_firstname'|trans([], 'contao_default'), values, errors, 'text', true, 'autocomplete="given-name"') }}
+                    {{ gb.field('lastname', 'MSC.gb_lastname'|trans([], 'contao_default'), values, errors, 'text', true, 'autocomplete="family-name"') }}
+                    {{ gb.field('email', 'MSC.gb_email_label'|trans([], 'contao_default'), values, errors, 'email', true, 'autocomplete="email"') }}
+                    {% if not no_phone|default %}{{ gb.field('phone', 'MSC.gb_phone'|trans([], 'contao_default'), values, errors, 'tel', false, 'autocomplete="tel"') }}{% endif %}
+                </div>
+                {% if not no_message|default %}{{ gb.field('message', 'MSC.gb_message'|trans([], 'contao_default'), values, errors, 'textarea') }}{% endif %}
+                <div class="gb-hp" aria-hidden="true"><label for="gb-website">Website</label><input type="text" name="website" id="gb-website" tabindex="-1" autocomplete="off"></div>
+                <div class="widget widget-checkbox mandatory{{ errors.privacy|default ? ' error' }}">
+                    {% if errors.privacy|default %}<p class="error">{{ errors.privacy }}</p>{% endif %}
+                    <fieldset class="checkbox_container mandatory">
+                        <span><input type="checkbox" name="privacy" id="gb-privacy" class="checkbox" value="1" required> <label for="gb-privacy">{{ privacy|insert_tag_raw|raw }}<span class="mandatory">*</span></label></span>
+                    </fieldset>
+                </div>
+                {% if consent %}
+                    <div class="widget widget-checkbox mandatory{{ errors.consent|default ? ' error' }}">
+                        {% if errors.consent|default %}<p class="error">{{ errors.consent }}</p>{% endif %}
+                        <fieldset class="checkbox_container mandatory">
+                            <span><input type="checkbox" name="consent" id="gb-consent" class="checkbox" value="1" required> <label for="gb-consent">{{ consent|insert_tag_raw|raw }}<span class="mandatory">*</span></label></span>
+                        </fieldset>
+                    </div>
+                    <p class="gb-hint gb-pay-hint">{{ 'MSC.gb_pay_hint'|trans([price, reserve_minutes], 'contao_default') }}</p>
+                {% endif %}
+                <div class="widget widget-submit">
+                    <button type="submit" class="submit">{{ (price ? 'MSC.gb_book_pay' : 'MSC.gb_book')|trans([], 'contao_default') }}</button>
+                    {% set hint = price ? '' : 'MSC.gb_book_hint'|trans([], 'contao_default') %}
+                    {% if hint %}<p class="gb-hint gb-submit-hint">{{ hint }}</p>{% endif %}
+                </div>
+            </form>
+        {% else %}
+            {{ gb.picker(picker) }}
+            {% if not picker.empty and picker.day %}<p class="gb-hint">{{ 'MSC.gb_pick_time'|trans([], 'contao_default') }}</p>{% endif %}
+        {% endif %}
+    {% endif %}
+</div>

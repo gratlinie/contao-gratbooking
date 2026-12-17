@@ -213,6 +213,7 @@ class BookingDcaListener
     }
 
     #[AsCallback(table: 'tl_module', target: 'fields.gbTypes.options')]
+    #[AsCallback(table: 'tl_content', target: 'fields.gbTypes.options')]
     public function typeOptions(DataContainer|null $dc = null): array
     {
         $calendar = (int) ($dc?->activeRecord?->gbCalendar ?? 0);
