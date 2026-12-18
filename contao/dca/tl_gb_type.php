@@ -40,7 +40,7 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxDays,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu;{meeting_legend},zoom,meet,location;{publish_legend},published',
+        'default' => '{title_legend},title,alias,description;{time_legend},duration,slotStep,bufferBefore,bufferAfter,leadTime,horizon,maxDays,maxPerDay;{hours_legend},hoursMo,hoursTu,hoursWe,hoursTh,hoursFr,hoursSa,hoursSu,fixedDays;{meeting_legend},zoom,meet,location;{publish_legend},published',
     ],
     'fields' => [
         'id' => [
@@ -147,6 +147,11 @@ $GLOBALS['TL_DCA']['tl_gb_type'] = [
             'inputType' => 'text',
             'eval' => ['maxlength' => 128, 'tl_class' => 'w50', 'placeholder' => '– nicht buchbar –'],
             'sql' => "varchar(128) NOT NULL default ''",
+        ],
+        'fixedDays' => [
+            'inputType' => 'textarea',
+            'eval' => ['rows' => 4, 'tl_class' => 'clr', 'placeholder' => '05.01.2027 17:30-19:30'],
+            'sql' => 'text NULL',
         ],
         'zoom' => [
             'inputType' => 'checkbox',

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 (2026-12-18)
+
+`contao:migrate` ausführen (neues Feld an der Terminart, leer = wie bisher).
+
+- Neu: **Feste Tage** an der Terminart. Eine Zeile je Tag mit Datum und Zeitfenstern, z. B. `05.01.2027 17:30-19:30`;
+  ohne Zeitfenster gelten die Wochenzeiten des Tages. Ist das Feld gefüllt, sind nur diese Tage buchbar, Wochentage und
+  Horizont gelten dann nicht; Vorlauf, Puffer, Termintage, Höchstzahl pro Tag, Abwesenheiten und Google-Belegung
+  schon. Vergangene Tage fallen von selbst weg. Ungültige Zeilen werden beim Speichern abgewiesen
+- Die Liste der Terminarten zeigt bei festen Tagen die Daten statt der Wochentage
+
 ## 0.6.0 (2026-12-17)
 
 `contao:migrate` ausführen (neue Felder an Terminart, Buchung, Formularfeld, Modul und Inhaltselement, Standard aus).

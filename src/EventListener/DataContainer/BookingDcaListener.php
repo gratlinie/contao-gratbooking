@@ -168,6 +168,16 @@ class BookingDcaListener
         return $value;
     }
 
+    #[AsCallback(table: 'tl_gb_type', target: 'fields.fixedDays.save')]
+    public function saveFixedDays(mixed $value): mixed
+    {
+        if ($invalid = Availability::parseFixedDays((string) $value)['invalid']) {
+            throw new \RuntimeException(\sprintf($GLOBALS['TL_LANG']['tl_gb_type']['fixedDaysInvalid'], implode(', ', $invalid)));
+        }
+
+        return $value;
+    }
+
     #[AsCallback(table: 'tl_gb_absence', target: 'fields.endDate.save')]
     public function saveAbsenceEnd(mixed $value, DataContainer $dc): mixed
     {
@@ -208,6 +218,10 @@ class BookingDcaListener
     public function typeRecord(array $row): string
     {
         $days = array_filter(array_map(static fn (string $d): string => $row['hours'.$d] ? $d : '', Availability::DAYS));
+
+        if ($fixed = Availability::parseFixedDays((string) ($row['fixedDays'] ?? ''))['days']) {
+            $days = array_map(static fn (string $d): string => date('d.m.', strtotime($d)), array_keys($fixed));
+        }
 
         return \sprintf('<strong>%s</strong> <span style="color:#999">– %d min%s · %s</span>', StringUtil::specialchars($row['title']), $row['duration'], $row['meet'] ?? false ? ' · Google Meet' : ($row['zoom'] ? ' · Zoom' : ''), implode(' ', $days) ?: '–');
     }

@@ -17,6 +17,8 @@ läuft aber auch ohne (Variablen `--gb-*`, Fallback auf `--gf-*`).
   Google-Schlüssel wird nach dem Speichern nicht mehr angezeigt. Beim Speichern werden beide Verbindungen geprüft.
 - **Terminarten** je Kalender: Dauer, Raster der Anfangszeiten, Puffer davor/danach, Vorlauf, Horizont, Termintage (nur
   die nächsten n Tage mit freien Zeiten), Höchstzahl pro Tag, buchbare Zeiten je Wochentag („09:00-12:00, 14:00-18:00“), Zoom ja/nein oder ein Ort.
+  Alternativ **feste Tage** (eine Zeile je Tag, „05.01.2027 17:30-19:30“): dann sind nur diese Tage buchbar, z. B. für
+  eine Terminseite zu einem Seminar; Wochentage und Horizont gelten dann nicht.
 - **Abwesenheiten** je Kalender (Urlaub, Fortbildung …): Von–Bis per Datumsauswahl, an diesen Tagen bietet keine
   Terminart Termine an; bestehende Buchungen bleiben.
 - **Freie Termine** = Wochenzeiten minus Abwesenheiten minus belegte Zeiten aller angegebenen Google-Kalender

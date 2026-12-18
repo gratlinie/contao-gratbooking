@@ -11,7 +11,8 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
 /**
- * Freie Termine einer Terminart: Wochenzeiten der Terminart im Raster, ab Vorlauf bis Horizont, abzüglich
+ * Freie Termine einer Terminart: Wochenzeiten (oder feste Tage) der Terminart im Raster, ab Vorlauf bis Horizont
+ * (bzw. bis zum letzten festen Tag), abzüglich
  * belegter Zeiten aus Google (alle angegebenen Kalender) und eigener Buchungen – jeweils mit Puffer davor und
  * danach. Die Abfrage bei Google wird für die Anzeige 60 Sekunden zwischengespeichert; vor dem Buchen wird
  * frisch geprüft.
@@ -39,6 +40,47 @@ class Availability
     }
 
     /**
+     * „Feste Tage“: eine Zeile je Tag, „05.01.2027 17:30-19:30“ oder „2027-01-05“ (ohne Zeitfenster gelten die
+     * Wochenzeiten des Tages).
+     *
+     * @return array{days: array<string, string>, invalid: list<string>} Tage als „Y-m-d“ => Zeitfenster
+     */
+    public static function parseFixedDays(string $value): array
+    {
+        $days = [];
+        $invalid = [];
+
+        foreach (preg_split('/\R/', $value) ?: [] as $line) {
+            if ('' === ($line = trim($line))) {
+                continue;
+            }
+
+            if (preg_match('/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(.*))?$/u', $line, $m)) {
+                [$d, $mo, $y] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+            } elseif (preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:\s+(.*))?$/u', $line, $m)) {
+                [$y, $mo, $d] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+            } else {
+                $invalid[] = $line;
+                continue;
+            }
+
+            $hours = trim($m[4] ?? '');
+
+            if (!checkdate($mo, $d, $y) || ('' !== $hours && self::validateHours($hours))) {
+                $invalid[] = $line;
+                continue;
+            }
+
+            $key = \sprintf('%04d-%02d-%02d', $y, $mo, $d);
+            $days[$key] = implode(', ', array_filter([$days[$key] ?? '', $hours]));
+        }
+
+        ksort($days);
+
+        return ['days' => $days, 'invalid' => $invalid];
+    }
+
+    /**
      * @return list<array{start: int, end: int}>
      */
     public function slots(array $type, array $calendar, int $from, int $to, int|null $excludeBooking = null, bool $fresh = false): array
@@ -46,7 +88,7 @@ class Availability
         $tz = new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin');
         $now = time();
         $from = max($from, $now + (int) $type['leadTime'] * 3600);
-        $to = min($to, (new \DateTimeImmutable('@'.($now + (int) $type['horizon'] * 86400)))->setTimezone($tz)->setTime(23, 59, 59)->getTimestamp());
+        $to = min($to, self::lastBookable($type, $tz, $now));
 
         if ($from >= $to) {
             return [];
@@ -86,9 +128,23 @@ class Availability
     public function offered(array $type, array $calendar, int|null $excludeBooking = null): array
     {
         $now = time();
-        $slots = $this->slots($type, $calendar, $now, $now + ((int) $type['horizon'] + 1) * 86400, $excludeBooking);
+        $tz = new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin');
+        $slots = $this->slots($type, $calendar, $now, self::lastBookable($type, $tz, $now), $excludeBooking);
 
-        return self::limitDays($slots, (int) ($type['maxDays'] ?? 0), new \DateTimeZone($calendar['timezone'] ?: 'Europe/Berlin'));
+        return self::limitDays($slots, (int) ($type['maxDays'] ?? 0), $tz);
+    }
+
+    /**
+     * Ende des buchbaren Zeitraums: der letzte feste Tag, sonst der Horizont ab jetzt (jeweils bis Tagesende).
+     */
+    private static function lastBookable(array $type, \DateTimeZone $tz, int $now): int
+    {
+        $fixed = self::parseFixedDays((string) ($type['fixedDays'] ?? ''))['days'];
+        $last = [] !== $fixed
+            ? new \DateTimeImmutable((string) array_key_last($fixed), $tz)
+            : (new \DateTimeImmutable('@'.($now + (int) $type['horizon'] * 86400)))->setTimezone($tz);
+
+        return $last->setTime(23, 59, 59)->getTimestamp();
     }
 
     /**
@@ -162,13 +218,16 @@ class Availability
         $slots = [];
         $day = (new \DateTimeImmutable('@'.$from))->setTimezone($tz)->setTime(0, 0);
         $last = (new \DateTimeImmutable('@'.$to))->setTimezone($tz)->setTime(0, 0);
+        $fixed = self::parseFixedDays((string) ($type['fixedDays'] ?? ''))['days'];
 
         for (; $day <= $last; $day = $day->modify('+1 day')) {
-            if (isset($absent[$day->format('Y-m-d')])) {
+            if (isset($absent[$day->format('Y-m-d')]) || ([] !== $fixed && !isset($fixed[$day->format('Y-m-d')]))) {
                 continue;
             }
 
-            foreach (explode(',', (string) $type['hours'.self::DAYS[(int) $day->format('N') - 1]]) as $range) {
+            $hours = '' !== ($fixed[$day->format('Y-m-d')] ?? '') ? $fixed[$day->format('Y-m-d')] : (string) $type['hours'.self::DAYS[(int) $day->format('N') - 1]];
+
+            foreach (explode(',', $hours) as $range) {
                 if (null === ($minutes = self::parseRange($range))) {
                     continue;
                 }

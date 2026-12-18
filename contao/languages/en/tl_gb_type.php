@@ -22,6 +22,7 @@ $L['maxPerDay'] = ['Maximum per day', 'Appointments of this type per day, 0 = un
 foreach (['Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thursday', 'Fr' => 'Friday', 'Sa' => 'Saturday', 'Su' => 'Sunday'] as $key => $day) {
     $L['hours'.$key] = [$day, 'Time windows like “09:00-12:00, 14:00-18:00”; empty = not bookable.'];
 }
+$L['fixedDays'] = ['Fixed days', 'One line per day: date and time windows, e.g. “05.01.2027 17:30-19:30”. Without time windows the weekly hours of that day apply. If filled, only these days are bookable; weekdays and horizon no longer apply, lead time, buffers and booking days still do.'];
 $L['zoom'] = ['Create a Zoom meeting', 'Create a meeting for every booking; the link is in confirmation, reminder and calendar.'];
 $L['meet'] = ['Create a Google Meet', 'Create a Meet link for every booking; it is in confirmation, reminder and calendar. Needs a connected Google account in the calendar.'];
 $L['meetOrZoom'] = 'Please choose either Zoom or Google Meet.';
@@ -32,6 +33,7 @@ $L['shopProduct'] = ['Price (GratShop product)', 'Product of the type “direct 
 $L['free'] = '– free –';
 $L['published'] = ['Publish', 'Offer in the booking module.'];
 $L['hoursInvalid'] = 'Invalid time windows: %s – please use “09:00-12:00, 14:00-18:00”.';
+$L['fixedDaysInvalid'] = 'Invalid lines in “Fixed days”: %s – please use “05.01.2027 17:30-19:30”.';
 $L['new'] = ['New type', 'Create a new appointment type'];
 $L['edit'] = ['Edit', 'Edit type ID %s'];
 $L['copy'] = ['Duplicate', 'Duplicate type ID %s'];
